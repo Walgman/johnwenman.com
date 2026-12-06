@@ -41,6 +41,10 @@
     display: block; width: 100%; height: auto; background: #E8E6E1;
     transition: opacity 0.25s ease;
   }
+  .grid video {
+    display: block; width: 100%; height: auto; background: #E8E6E1;
+    transition: opacity 0.25s ease;
+  }
   .grid button:hover img, .grid button:focus-visible img { opacity: 0.88; }
   .grid button:focus-visible { outline: 2px solid #1A1A18; outline-offset: 4px; }
 
@@ -219,8 +223,15 @@
     btn.setAttribute('aria-label', 'View ' + p.title + ' full size');
     btn.addEventListener('click', function() { openLb(i); });
     var img = document.createElement('img');
-    img.src = p.src; img.alt = p.alt; img.loading = 'lazy'; img.decoding = 'async';
-    btn.appendChild(img);
+    if (p.video) {
+      var vid = document.createElement('video');
+      vid.src = p.video; vid.poster = p.src; vid.autoplay = true; vid.muted = true; vid.loop = true; vid.playsInline = true;
+      vid.setAttribute('aria-label', p.alt);
+      btn.appendChild(vid);
+    } else {
+      img.src = p.src; img.alt = p.alt; img.loading = 'lazy'; img.decoding = 'async';
+      btn.appendChild(img);
+    }
     if (p.video) {
       var badge = document.createElement('span');
       badge.className = 'play-badge';
