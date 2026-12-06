@@ -88,6 +88,18 @@
     max-width: 100%; max-height: 100%; object-fit: contain;
     box-shadow: 0 24px 80px rgba(0,0,0,0.5);
   }
+  .lightbox .stage video {
+    max-width: 100%; max-height: 100%; object-fit: contain;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+  }
+  .grid .play-badge {
+    position: absolute; right: 10px; bottom: 10px;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(0,0,0,0.55); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; pointer-events: none;
+  }
+  .grid figure { position: relative; }
   .lightbox .cap {
     flex: none; text-align: center;
     padding: 18px 20px 28px;
@@ -138,7 +150,7 @@
     <span class="count" id="lb-count"></span>
     <button type="button" id="lb-close" aria-label="Close">Close &times;</button>
   </div>
-  <div class="stage"><img id="lb-img" src="" alt=""></div>
+  <div class="stage"><img id="lb-img" src="" alt=""><video id="lb-video" src="" loop muted playsinline controls style="display:none"></video></div>
   <div class="cap"><h2 id="lb-title"></h2><p id="lb-sub"></p></div>
   <button type="button" class="nav prev" id="lb-prev" aria-label="Previous photo">&#8249;</button>
   <button type="button" class="nav next" id="lb-next" aria-label="Next photo">&#8250;</button>
@@ -146,6 +158,7 @@
 
 <script>
   var PHOTOS = [
+    { src: "chao-phraya-sunset.jpg", video: "chao-phraya-sunset.mp4", alt: "Sunset over a river with a city skyline", title: "Sunset over the river", sub: "Bangkok, Thailand" },
     { src: "eiffel-tower.jpg", alt: "The Eiffel Tower seen through trees on a clear day in Paris", title: "Eiffel Tower", sub: "Paris, France" },
     { src: "catalonia-street.jpg", alt: "A sunny narrow street lined with balconied buildings in Catalonia", title: "Street in Catalonia", sub: "Catalonia, Spain" },
     { src: "barcelona-beer.jpg", alt: "A glass of beer on a rooftop ledge with the Barcelona skyline behind", title: "Beer over Barcelona", sub: "Barcelona, Spain" },
@@ -208,6 +221,12 @@
     var img = document.createElement('img');
     img.src = p.src; img.alt = p.alt; img.loading = 'lazy'; img.decoding = 'async';
     btn.appendChild(img);
+    if (p.video) {
+      var badge = document.createElement('span');
+      badge.className = 'play-badge';
+      badge.textContent = '\u25B6';
+      btn.appendChild(badge);
+    }
     fig.appendChild(btn);
     grid.appendChild(fig);
   });
@@ -215,6 +234,7 @@
   // Lightbox.
   var lb = document.getElementById('lightbox'),
       lbImg = document.getElementById('lb-img'),
+      lbVideo = document.getElementById('lb-video'),
       lbTitle = document.getElementById('lb-title'),
       lbSub = document.getElementById('lb-sub'),
       lbCount = document.getElementById('lb-count'),
@@ -223,7 +243,18 @@
   function show(i) {
     current = (i + PHOTOS.length) % PHOTOS.length;
     var p = PHOTOS[current];
-    lbImg.src = p.src; lbImg.alt = p.alt;
+    lbVideo.pause();
+    if (p.video) {
+      lbVideo.src = p.video;
+      lbVideo.style.display = '';
+      lbImg.style.display = 'none';
+      lbVideo.play();
+    } else {
+      lbVideo.removeAttribute('src');
+      lbVideo.style.display = 'none';
+      lbImg.style.display = '';
+      lbImg.src = p.src; lbImg.alt = p.alt;
+    }
     lbTitle.textContent = p.title;
     lbSub.textContent = p.sub || '';
     lbSub.style.display = p.sub ? '' : 'none';
@@ -235,6 +266,7 @@
     document.body.style.overflow = 'hidden';
   }
   function closeLb() {
+    lbVideo.pause();
     lb.classList.remove('open');
     document.body.style.overflow = '';
   }
