@@ -96,13 +96,6 @@
     max-width: 100%; max-height: 100%; object-fit: contain;
     box-shadow: 0 24px 80px rgba(0,0,0,0.5);
   }
-  .grid .play-badge {
-    position: absolute; right: 10px; bottom: 10px;
-    width: 34px; height: 34px; border-radius: 50%;
-    background: rgba(0,0,0,0.55); color: #fff;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 13px; pointer-events: none;
-  }
   .grid figure { position: relative; }
   .lightbox .cap {
     flex: none; text-align: center;
@@ -231,12 +224,6 @@
     } else {
       img.src = p.src; img.alt = p.alt; img.loading = 'lazy'; img.decoding = 'async';
       btn.appendChild(img);
-    }
-    if (p.video) {
-      var badge = document.createElement('span');
-      badge.className = 'play-badge';
-      badge.textContent = '\u25B6';
-      btn.appendChild(badge);
     }
     fig.appendChild(btn);
     grid.appendChild(fig);
