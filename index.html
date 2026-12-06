@@ -6,139 +6,205 @@
 <title>My Photos — John Wenman</title>
 <meta name="description" content="Photos from everyday life, taken on my iPhone.">
 <style>
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+  }
   body {
-    margin: 0;
-    background: #FAF9F7;
-    color: #1A1A18;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #000;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
   a { color: inherit; text-decoration: none; }
-  header {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 8px 32px; padding: 20px clamp(20px, 5vw, 72px);
+
+  /* Top bar */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px clamp(20px, 5vw, 72px);
+    font-size: 14px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.45), rgba(0,0,0,0));
+    text-shadow: 0 1px 12px rgba(0,0,0,0.5);
   }
-  header .name { font-size: 17px; font-weight: 500; letter-spacing: -0.01em; padding: 12px 0; }
-  header nav { display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 15px; }
-  header nav a { padding: 12px 0; }
-  main { display: block; }
-  .hero { padding: clamp(40px, 8vw, 120px) clamp(20px, 5vw, 72px) clamp(36px, 5vw, 72px); }
-  .hero h1 {
-    margin: 0; font-weight: 300; font-size: clamp(56px, 10vw, 148px);
-    line-height: 0.95; letter-spacing: -0.04em;
+  .topbar .name { font-weight: 600; letter-spacing: -0.01em; }
+  .topbar nav { display: flex; gap: 28px; }
+  .topbar nav a { opacity: 0.9; }
+  .topbar nav a:hover { opacity: 1; }
+
+  /* Full-screen photo panel */
+  .panel {
+    position: relative;
+    height: 100svh;
+    scroll-snap-align: start;
+    overflow: hidden;
+    display: flex; flex-direction: column; justify-content: flex-end;
   }
-  .hero p.lede {
-    margin: 28px 0 0; font-size: clamp(18px, 2.4vw, 26px); line-height: 1.45;
-    font-weight: 300; max-width: 560px; color: #3A3A36;
+  .panel img.bg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transform: scale(1.06);
+    transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
   }
-  .hero .label {
-    margin: 0 0 24px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B67;
+  .panel.in-view img.bg { transform: scale(1); }
+  .panel .shade {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 45%);
+    pointer-events: none;
   }
-  .hero img {
-    display: block; width: 100%; margin-top: clamp(36px, 6vw, 72px);
-    aspect-ratio: 21 / 9; object-fit: cover;
+  .panel .cap {
+    position: relative; z-index: 2;
+    padding: 0 clamp(20px, 5vw, 72px) clamp(48px, 8vh, 96px);
+    opacity: 0; transform: translateY(28px);
+    transition: opacity 1s ease 0.25s, transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    text-shadow: 0 2px 24px rgba(0,0,0,0.6);
   }
-  .hero figcaption {
-    padding-top: 12px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 12px; letter-spacing: 0.08em; color: #6B6B67;
+  .panel.in-view .cap { opacity: 1; transform: translateY(0); }
+  .panel .cap h2 {
+    font-size: clamp(34px, 6vw, 72px);
+    font-weight: 600; letter-spacing: -0.03em; line-height: 1.05;
   }
-  section.photos { padding: clamp(56px, 8vw, 112px) clamp(20px, 5vw, 72px) 0; }
-  section.photos .head {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
-    gap: 16px 32px; margin-bottom: 32px;
+  .panel .cap p {
+    margin-top: 10px;
+    font-size: clamp(16px, 2vw, 21px); font-weight: 400;
+    color: rgba(255,255,255,0.85); letter-spacing: -0.01em;
   }
-  section.photos h2 {
-    margin: 0; font-weight: 300; font-size: clamp(32px, 4vw, 56px); letter-spacing: -0.03em;
+
+  /* Hero */
+  .hero { justify-content: center; align-items: center; text-align: center; }
+  .hero .shade { background: linear-gradient(to top, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.35) 100%); }
+  .hero .title {
+    position: relative; z-index: 2;
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 1.1s ease 0.3s, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+    text-shadow: 0 2px 32px rgba(0,0,0,0.55);
+    padding: 0 20px;
   }
-  section.photos .count {
-    margin: 0; padding-bottom: 8px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B67;
+  .hero.in-view .title { opacity: 1; transform: translateY(0); }
+  .hero .title .eyebrow {
+    font-size: clamp(13px, 1.6vw, 17px); font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: rgba(255,255,255,0.85); margin-bottom: 16px;
   }
-  .grid { columns: 3 280px; column-gap: 32px; }
-  .grid figure { margin: 0 0 44px; break-inside: avoid; }
-  .grid img { display: block; width: 100%; height: auto; object-fit: cover; background: #D9D8D4; }
-  .grid figcaption { padding-top: 12px; font-size: 15px; line-height: 1.45; color: #3A3A36; }
-  .grid figcaption span {
-    display: block; padding-top: 4px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 12px; letter-spacing: 0.08em; color: #6B6B67;
+  .hero .title h1 {
+    font-size: clamp(56px, 11vw, 140px);
+    font-weight: 700; letter-spacing: -0.04em; line-height: 0.95;
   }
-  section.about { padding: clamp(56px, 8vw, 112px) clamp(20px, 5vw, 72px) clamp(40px, 6vw, 72px); }
-  section.about .inner { border-top: 1px solid #D9D8D4; padding-top: clamp(40px, 6vw, 80px); max-width: 720px; }
-  section.about h2 {
-    margin: 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6B67; font-weight: 400;
+  .hero .title .sub {
+    margin-top: 18px;
+    font-size: clamp(18px, 2.4vw, 26px); font-weight: 400;
+    color: rgba(255,255,255,0.9); letter-spacing: -0.01em;
   }
-  section.about p {
-    margin: 20px 0 0; font-weight: 300; font-size: clamp(20px, 2.6vw, 30px);
-    line-height: 1.5; letter-spacing: -0.01em;
+  .hero .scroll-hint {
+    position: absolute; z-index: 2; bottom: 28px; left: 50%; transform: translateX(-50%);
+    font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: rgba(255,255,255,0.85); text-shadow: 0 1px 12px rgba(0,0,0,0.6);
+    opacity: 0; transition: opacity 1s ease 1s;
+    animation: bob 2.2s ease-in-out infinite;
+  }
+  .hero.in-view .scroll-hint { opacity: 1; }
+  @keyframes bob { 0%,100% { margin-bottom: 0; } 50% { margin-bottom: 8px; } }
+
+  /* About + footer (light, scrolls normally) */
+  .about {
+    scroll-snap-align: start;
+    background: #FAF9F7; color: #1A1A18;
+    padding: clamp(80px, 12vh, 160px) clamp(20px, 5vw, 72px);
+    display: flex; justify-content: center;
+  }
+  .about .inner { max-width: 720px; }
+  .about h2 {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #6B6B67; font-weight: 400; margin-bottom: 24px;
+  }
+  .about p {
+    font-weight: 300; font-size: clamp(22px, 3vw, 34px);
+    line-height: 1.45; letter-spacing: -0.015em;
   }
   footer {
+    background: #FAF9F7; color: #6B6B67;
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px;
     padding: 24px clamp(20px, 5vw, 72px) 40px;
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 12px; letter-spacing: 0.08em; color: #6B6B67;
+    font-size: 12px; letter-spacing: 0.08em;
+  }
+  footer a { color: #1A1A18; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .panel img.bg, .panel .cap, .hero .title, .hero .scroll-hint { transition: none; animation: none; }
+    .panel .cap, .hero .title, .hero .scroll-hint { opacity: 1; transform: none; }
+    .panel img.bg { transform: none; }
   }
 </style>
 </head>
 <body>
-<header>
+<div class="topbar">
   <a class="name" href="#top">John Wenman</a>
   <nav>
     <a href="#photos">Photos</a>
     <a href="#about">About</a>
   </nav>
-</header>
+</div>
 
 <main id="top">
-  <section class="hero">
-    <p class="label">Taken on my iPhone</p>
-    <h1>My Photos</h1>
-    <p class="lede">Photos from everyday life.</p>
-    <figure style="margin:0">
-      <img src="ponies.jpg" alt="Wild ponies resting in the shade of a large oak tree on open heathland">
-      <figcaption>Wild ponies resting in the shade of a large oak tree, New Forest</figcaption>
-    </figure>
+  <!-- Hero -->
+  <section class="panel hero" id="hero">
+    <img class="bg" src="ponies.jpg" alt="Wild ponies resting in the shade of a large oak tree on open heathland">
+    <div class="shade"></div>
+    <div class="title">
+      <div class="eyebrow">Taken on my iPhone</div>
+      <h1>My Photos</h1>
+      <div class="sub">Photos from everyday life.</div>
+    </div>
+    <div class="scroll-hint">Scroll &#8595;</div>
   </section>
 
-  <section class="photos" id="photos">
-    <div class="head">
-      <h2>Photos</h2>
-      <p class="count">7 photographs</p>
-    </div>
-    <div class="grid">
-      <figure>
-        <img src="ponies.jpg" alt="Wild ponies resting in the shade of a large oak tree on open heathland" loading="lazy">
-        <figcaption>Wild ponies in the New Forest<span>New Forest, England</span></figcaption>
-      </figure>
-      <figure>
-        <img src="cancun-beach.jpg" alt="Turquoise sea and white sand beach with hotels along the shore" loading="lazy">
-        <figcaption>Cancun beach<span>Cancun, Mexico</span></figcaption>
-      </figure>
-      <figure>
-        <img src="mayan-pyramid.jpg" alt="Ancient Mayan pyramid and temples around a grassy plaza" loading="lazy">
-        <figcaption>Mayan ruins<span>Mexico</span></figcaption>
-      </figure>
-      <figure>
-        <img src="new-york.jpg" alt="Manhattan skyline seen over the trees of Central Park" loading="lazy">
-        <figcaption>New York skyline over Central Park<span>New York, USA</span></figcaption>
-      </figure>
-      <figure>
-        <img src="greenwich.jpg" alt="Greenwich Park looking across London towards Canary Wharf" loading="lazy">
-        <figcaption>Greenwich Park, London<span>London, England</span></figcaption>
-      </figure>
-      <figure>
-        <img src="cabaret-singer.jpg" alt="Cabaret singer performing on stage with a vintage microphone" loading="lazy">
-        <figcaption>Cabaret singer on stage<span>Live performance</span></figcaption>
-      </figure>
-      <figure>
-        <img src="cabaret-gorilla.jpg" alt="Cabaret singer on stage beside a performer in a gorilla costume" loading="lazy">
-        <figcaption>Cabaret singer and gorilla on stage<span>Live performance</span></figcaption>
-      </figure>
-    </div>
+  <!-- Photos -->
+  <div id="photos"></div>
+
+  <section class="panel">
+    <img class="bg" src="cancun-beach.jpg" alt="Turquoise sea and white sand beach with hotels along the shore" loading="lazy">
+    <div class="shade"></div>
+    <div class="cap"><h2>Cancun beach</h2><p>Cancun, Mexico</p></div>
   </section>
 
+  <section class="panel">
+    <img class="bg" src="mayan-pyramid.jpg" alt="Ancient Mayan pyramid and temples around a grassy plaza" loading="lazy">
+    <div class="shade"></div>
+    <div class="cap"><h2>Mayan ruins</h2><p>Mexico</p></div>
+  </section>
+
+  <section class="panel">
+    <img class="bg" src="new-york.jpg" alt="Manhattan skyline seen over the trees of Central Park" loading="lazy">
+    <div class="shade"></div>
+    <div class="cap"><h2>New York</h2><p>Skyline over Central Park</p></div>
+  </section>
+
+  <section class="panel">
+    <img class="bg" src="greenwich.jpg" alt="Greenwich Park looking across London towards Canary Wharf" loading="lazy">
+    <div class="shade"></div>
+    <div class="cap"><h2>Greenwich Park</h2><p>London, England</p></div>
+  </section>
+
+  <section class="panel">
+    <img class="bg" src="cabaret-singer.jpg" alt="Cabaret singer performing on stage with a vintage microphone" loading="lazy">
+    <div class="shade"></div>
+    <div class="cap"><h2>Cabaret singer</h2><p>Live on stage</p></div>
+  </section>
+
+  <section class="panel">
+    <img class="bg" src="cabaret-gorilla.jpg" alt="Cabaret singer on stage beside a performer in a gorilla costume" loading="lazy">
+    <div class="shade"></div>
+    <div class="cap"><h2>Cabaret singer &amp; gorilla</h2><p>Live on stage</p></div>
+  </section>
+
+  <!-- About -->
   <section class="about" id="about">
     <div class="inner">
       <h2>About</h2>
@@ -151,5 +217,15 @@
   <span>My Photos — John Wenman</span>
   <a href="#top">Back to top</a>
 </footer>
+
+<script>
+  // Reveal each full-screen panel as it scrolls into view (Apple-style fade + settle).
+  var io = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) e.target.classList.add('in-view');
+    });
+  }, { threshold: 0.35 });
+  document.querySelectorAll('.panel').forEach(function(p) { io.observe(p); });
+</script>
 </body>
 </html>
