@@ -23,6 +23,7 @@
     gap: 8px 32px; padding: 20px clamp(20px, 5vw, 72px);
   }
   header .name { font-size: 17px; font-weight: 500; letter-spacing: -0.01em; padding: 12px 0; }
+  header .tagline { font-size: 13px; color: #6B6B67; margin-top: -6px; padding-bottom: 12px; }
   header nav { display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 15px; }
   header nav a { padding: 12px 0; color: #6B6B67; }
   header nav a:hover { color: #1A1A18; }
@@ -119,22 +120,18 @@
 </head>
 <body>
 <header>
-  <a class="name" href="#top">John Wenman</a>
+  <div>
+    <a class="name" href="#top">John Wenman</a>
+    <div class="tagline">Photos I took on my phone, of places I&rsquo;ve been.</div>
+  </div>
   <nav>
     <a href="#photos">Photos</a>
-    <a href="#about">About</a>
   </nav>
 </header>
 
 <main id="top">
   <section class="grid" id="photos" aria-label="Photo gallery"></section>
 
-  <section class="about" id="about">
-    <div class="inner">
-      <h2>About</h2>
-      <p>Photos I took on my phone, of places I&rsquo;ve been.</p>
-    </div>
-  </section>
 </main>
 
 <footer>
@@ -304,6 +301,15 @@
     if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1));
     touchX = null;
   }, { passive: true });
+</script>
+<script>
+  // Invisible visitor counter: counts one visit per browser session.
+  try {
+    if (!sessionStorage.getItem('jw-counted')) {
+      sessionStorage.setItem('jw-counted', '1');
+      fetch('https://abacus.jasoncameron.dev/count/johnwenman-com/site-visits/up', { keepalive: true }).catch(function() {});
+    }
+  } catch (e) {}
 </script>
 </body>
 </html>
