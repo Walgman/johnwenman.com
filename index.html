@@ -11,6 +11,8 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -145,6 +147,19 @@
   .map-pop img { width: 168px; height: auto; display: block; border-radius: 4px; cursor: pointer; }
   .map-pop .t { font-weight: 600; margin-top: 6px; font-size: 14px; }
   .map-pop .s { color: #6B6B67; font-size: 12.5px; }
+  .toolbar .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .surprise {
+    appearance: none; font: inherit; font-size: 14px; cursor: pointer;
+    padding: 10px 18px; border-radius: 999px; border: 1px solid #1A1A18;
+    background: #1A1A18; color: #FAF9F7;
+  }
+  .lightbox .bar .actions { display: flex; gap: 6px 18px; }
+  .maptools { display: flex; gap: 10px; margin-bottom: 12px; }
+  .maptools button {
+    appearance: none; font: inherit; font-size: 14px; cursor: pointer;
+    padding: 8px 18px; border-radius: 999px; border: 1px solid #1A1A18;
+    background: #1A1A18; color: #FAF9F7;
+  }
 </style>
 </head>
 <body>
@@ -161,13 +176,14 @@
 
 <main id="top">
   <div class="toolbar" id="toolbar">
-    <input type="search" id="search" placeholder="Search photos or places\u2026" aria-label="Search photos">
+    <div class="row"><input type="search" id="search" placeholder="Search photos or places\u2026" aria-label="Search photos"><button type="button" class="surprise" id="surprise">Surprise me</button></div>
     <div class="chips" id="chips"></div>
     <div class="resultline" id="resultline"></div>
   </div>
   <section class="grid" id="photos" aria-label="Photo gallery"></section>
   <p class="nomatch" id="nomatch">No photos match that search.</p>
   <section id="mapwrap" hidden aria-label="Map of photo locations">
+    <div class="maptools"><button type="button" id="tour-btn">Take the tour</button></div>
     <div id="map"></div>
   </section>
 
@@ -181,7 +197,7 @@
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
   <div class="bar">
     <span class="count" id="lb-count"></span>
-    <button type="button" id="lb-close" aria-label="Close">Close &times;</button>
+    <span class="actions"><button type="button" id="lb-map">View on map</button><button type="button" id="lb-share">Share</button><button type="button" id="lb-close" aria-label="Close">Close &times;</button></span>
   </div>
   <div class="stage"><img id="lb-img" src="" alt=""><video id="lb-video" src="" loop muted playsinline controls style="display:none"></video></div>
   <div class="cap"><h2 id="lb-title"></h2><p id="lb-sub"></p></div>
@@ -339,6 +355,7 @@
 </script>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
   // Search + place filter chips.
   var figs = Array.prototype.slice.call(grid.children);
@@ -388,20 +405,40 @@
   var navImages = document.getElementById('nav-images');
   var navMap = document.getElementById('nav-map');
   var map = null;
+  var markers = {};
+  var clusterGroup = null;
   function initMap() {
     if (map) return;
     map = L.map('map');
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    var streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors', maxZoom: 18
-    }).addTo(map);
+    });
+    var satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri', maxZoom: 18
+    });
+    streets.addTo(map);
+    L.control.layers({ 'Map': streets, 'Satellite': satellite }, null, { collapsed: false }).addTo(map);
+    clusterGroup = L.markerClusterGroup();
     var bounds = [];
     PHOTOS.forEach(function(p, i) {
       if (typeof p.lat !== 'number') return;
       bounds.push([p.lat, p.lng]);
-      var m = L.marker([p.lat, p.lng]).addTo(map);
+      var m = L.marker([p.lat, p.lng]);
       m.bindPopup('<div class="map-pop"><img src="' + p.src + '" alt="" data-open="' + i + '"><div class="t">' + p.title + '</div><div class="s">' + (p.sub || '') + '</div></div>', { closeButton: false });
+      markers[i] = m;
+      clusterGroup.addLayer(m);
     });
+    map.addLayer(clusterGroup);
     if (bounds.length) map.fitBounds(bounds, { padding: [24, 24] });
+  }
+  function focusOnMap(i) {
+    var p = PHOTOS[i];
+    if (typeof p.lat !== 'number') return;
+    showMap(true);
+    setTimeout(function() {
+      var m = markers[i];
+      if (m && clusterGroup) clusterGroup.zoomToShowLayer(m, function() { m.openPopup(); });
+    }, 120);
   }
   document.addEventListener('click', function(e) {
     var t = e.target;
@@ -417,6 +454,72 @@
     if (on) { initMap(); setTimeout(function() { map.invalidateSize(); }, 60); }
   }
   navMap.addEventListener('click', function(e) { e.preventDefault(); showMap(true); });
+  // Deep links, Share, View on map, Surprise me, Tour.
+  function slugOf(i) { return PHOTOS[i].src.replace(/\.[^.]+$/, ''); }
+  function idxOfSlug(s) {
+    for (var i = 0; i < PHOTOS.length; i++) if (slugOf(i) === s) return i;
+    return -1;
+  }
+  var lbMapBtn = document.getElementById('lb-map');
+  var lbShareBtn = document.getElementById('lb-share');
+  function syncLbButtons() {
+    var p = PHOTOS[current];
+    lbMapBtn.style.display = (typeof p.lat === 'number') ? '' : 'none';
+    try { history.replaceState(null, '', '#' + slugOf(current)); } catch (e) {}
+  }
+  var _show = show;
+  show = function(i) { _show(i); syncLbButtons(); };
+  lbMapBtn.addEventListener('click', function() { var i = current; closeLb(); focusOnMap(i); });
+  lbShareBtn.addEventListener('click', function() {
+    var url = location.origin + location.pathname + '#' + slugOf(current);
+    if (navigator.share) { navigator.share({ title: PHOTOS[current].title, url: url }).catch(function() {}); }
+    else if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(function() {
+        lbShareBtn.textContent = 'Link copied';
+        setTimeout(function() { lbShareBtn.textContent = 'Share'; }, 1600);
+      }).catch(function() {});
+    }
+  });
+  var _closeLb = closeLb;
+  closeLb = function() { _closeLb(); try { history.replaceState(null, '', location.pathname); } catch (e) {} };
+  document.getElementById('surprise').addEventListener('click', function() {
+    openLb(Math.floor(Math.random() * PHOTOS.length));
+  });
+  function openFromHash() {
+    var s = location.hash.replace('#', '');
+    if (!s) return;
+    var i = idxOfSlug(s);
+    if (i >= 0 && !lb.classList.contains('open')) openLb(i);
+  }
+  window.addEventListener('hashchange', openFromHash);
+  openFromHash();
+  // Tour.
+  var tourBtn = document.getElementById('tour-btn');
+  var tourTimer = null, tourList = [], tourPos = 0, tourRunning = false;
+  PHOTOS.forEach(function(p, i) { if (typeof p.lat === 'number') tourList.push(i); });
+  function stopTour() {
+    if (tourTimer) { clearTimeout(tourTimer); tourTimer = null; }
+    tourRunning = false;
+    tourBtn.textContent = 'Take the tour';
+  }
+  function tourStep() {
+    if (!tourRunning) return;
+    if (tourPos >= tourList.length) { stopTour(); return; }
+    var i = tourList[tourPos++];
+    var p = PHOTOS[i];
+    if (clusterGroup && markers[i]) clusterGroup.zoomToShowLayer(markers[i], function() {});
+    map.flyTo([p.lat, p.lng], 13, { duration: 1.6 });
+    setTimeout(function() { var m = markers[i]; if (m) m.openPopup(); }, 1750);
+    tourTimer = setTimeout(tourStep, 4600);
+  }
+  tourBtn.addEventListener('click', function() {
+    if (tourRunning) { stopTour(); return; }
+    tourPos = 0;
+    tourRunning = true;
+    tourBtn.textContent = 'Stop the tour';
+    tourStep();
+  });
+
   navImages.addEventListener('click', function(e) { e.preventDefault(); showMap(false); });
 </script>
 <script>
