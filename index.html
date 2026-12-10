@@ -540,13 +540,15 @@
     document.body.style.overflow = '';
   }
   // The phone/browser Back button closes the viewer instead of leaving the page.
-  window.addEventListener('popstate', function() {
+  window.addEventListener('popstate', function(e) {
     if (lb.classList.contains('open')) {
       lbPushed = false;
       lbVideo.pause();
       lb.classList.remove('open');
       document.body.style.overflow = '';
+      return;
     }
+    if (window.jwHandlePop) window.jwHandlePop(e);
   });
   document.getElementById('lb-close').addEventListener('click', closeLb);
   document.getElementById('lb-prev').addEventListener('click', function() { step(-1); });
@@ -661,7 +663,8 @@
     var t = e.target;
     if (t && t.getAttribute && t.getAttribute('data-open') !== null) { visibleList = null; openLb(parseInt(t.getAttribute('data-open'), 10)); }
   });
-  function showMap(on) {
+  var mapEntryActive = false;
+  function showMap(on, viaPop) {
     mapWrap.hidden = !on;
     grid.style.display = on ? 'none' : '';
     toolbar.style.display = on ? 'none' : '';
@@ -669,7 +672,18 @@
     navImages.className = on ? '' : 'on';
     navMap.className = on ? 'on' : '';
     if (on) { initMap(); setTimeout(function() { map.invalidateSize(); }, 60); }
+    // The Map view gets its own history entry, so Back returns to the
+    // gallery instead of leaving the site.
+    if (!viaPop && on && !mapEntryActive) {
+      try { history.pushState({ jwView: 'map' }, '', '#map'); } catch (e) {}
+      mapEntryActive = true;
+    }
   }
+  window.jwHandlePop = function(e) {
+    var st = e.state;
+    if (st && st.jwView === 'map') { mapEntryActive = true; showMap(true, true); }
+    else if (mapEntryActive) { mapEntryActive = false; showMap(false, true); }
+  };
   navMap.addEventListener('click', function(e) { e.preventDefault(); showMap(true); });
   // Deep links, Share, View on map, Surprise me, Tour.
   function slugOf(i) { return PHOTOS[i].src.replace(/\.[^.]+$/, ''); }
@@ -686,7 +700,19 @@
   }
   var _show = show;
   show = function(i) { _show(i); syncLbButtons(); };
-  lbMapBtn.addEventListener('click', function() { var i = current; closeLb(); focusOnMap(i); });
+  lbMapBtn.addEventListener('click', function() {
+    var i = current;
+    // Close the viewer without a history step, then turn the viewer's
+    // history entry into the map entry, so Back from the map returns
+    // to the gallery.
+    lbPushed = false;
+    lbVideo.pause();
+    lb.classList.remove('open');
+    document.body.style.overflow = '';
+    try { history.replaceState({ jwView: 'map' }, '', '#map'); } catch (e) {}
+    mapEntryActive = true;
+    focusOnMap(i);
+  });
   lbShareBtn.addEventListener('click', function() {
     var url = location.origin + location.pathname + '#' + slugOf(current);
     if (navigator.share) { navigator.share({ title: PHOTOS[current].title, url: url }).catch(function() {}); }
@@ -735,7 +761,11 @@
     tourStep();
   });
 
-  navImages.addEventListener('click', function(e) { e.preventDefault(); showMap(false); });
+  navImages.addEventListener('click', function(e) {
+    e.preventDefault();
+    if (mapEntryActive) { try { history.back(); } catch (e) { showMap(false); } }
+    else showMap(false);
+  });
 </script>
 <script>
   // Back to top.
