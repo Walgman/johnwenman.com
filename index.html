@@ -37,9 +37,10 @@
   /* Masonry grid */
   .grid {
     padding: 0 clamp(20px, 5vw, 72px);
-    columns: 3 280px; column-gap: 24px;
+    display: flex; gap: 24px; align-items: flex-start;
   }
-  .grid figure { margin: 0 0 24px; break-inside: avoid; }
+  .grid .col { flex: 1 1 0; min-width: 0; }
+  .grid figure { margin: 0 0 24px; }
   .grid button {
     appearance: none; display: block; width: 100%; padding: 0; margin: 0;
     border: 0; background: none; cursor: zoom-in; text-align: left;
@@ -729,6 +730,38 @@
 <script>
   // Search + place filter chips.
   var figs = Array.prototype.slice.call(grid.children);
+  // Lay the grid out in columns filled ACROSS: the first photos run along
+  // the top row, not down the first column.
+  var cols = [];
+  var colCount = 0;
+  function layoutGrid() {
+    var w = grid.clientWidth;
+    if (!w) return;
+    var n = Math.max(1, Math.min(3, Math.floor((w + 24) / 304)));
+    if (n !== colCount) {
+      figs.forEach(function(f) { grid.appendChild(f); });
+      cols.forEach(function(d) { if (d.parentNode === grid) grid.removeChild(d); });
+      cols = [];
+      colCount = n;
+      for (var c = 0; c < n; c++) {
+        var d = document.createElement('div');
+        d.className = 'col';
+        grid.appendChild(d);
+        cols.push(d);
+      }
+    }
+    var k = 0;
+    figs.forEach(function(f) {
+      if (f.style.display === 'none') { cols[n - 1].appendChild(f); }
+      else { cols[k % n].appendChild(f); k++; }
+    });
+  }
+  layoutGrid();
+  var rzT = null;
+  window.addEventListener('resize', function() {
+    clearTimeout(rzT);
+    rzT = setTimeout(layoutGrid, 150);
+  });
   var searchBox = document.getElementById('search');
   var chipsBox = document.getElementById('chips');
   var resultLine = document.getElementById('resultline');
@@ -768,6 +801,7 @@
     visibleList = (q || activePlace !== 'All') ? vis : null;
     resultLine.textContent = (q || activePlace !== 'All') ? (shown + (shown === 1 ? ' image' : ' images')) : '';
     noMatch.style.display = shown ? 'none' : 'block';
+    layoutGrid();
   }
   searchBox.addEventListener('input', applyFilter);
 
