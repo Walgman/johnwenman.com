@@ -138,6 +138,11 @@
   }
   .chips button:hover { color: #1A1A18; border-color: #1A1A18; }
   .chips button.on { background: #1A1A18; color: #FAF9F7; border-color: #1A1A18; }
+  @media (max-width: 640px) {
+    .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chips button { flex: none; }
+  }
   .resultline { margin-top: 12px; font-size: 13px; color: #6B6B67; }
   .nomatch { padding: 24px clamp(20px, 5vw, 72px) 48px; font-size: 15px; color: #6B6B67; display: none; }
   header nav a.on { color: #1A1A18; font-weight: 500; }
@@ -155,6 +160,16 @@
     padding: 8px 18px; border-radius: 999px; border: 1px solid #1A1A18;
     background: #1A1A18; color: #FAF9F7;
   }
+  /* Back to top */
+  #toTop {
+    position: fixed; right: 18px; bottom: 18px; z-index: 60;
+    width: 44px; height: 44px; border-radius: 999px;
+    border: 1px solid #D9D8D4; background: #fff; color: #1A1A18;
+    font-size: 18px; line-height: 1; cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+  }
+  #toTop.show { opacity: 1; pointer-events: auto; }
 </style>
 </head>
 <body>
@@ -171,7 +186,7 @@
 
 <main id="top">
   <div class="toolbar" id="toolbar">
-    <input type="search" id="search" placeholder="Search photos or places\u2026" aria-label="Search photos">
+    <input type="search" id="search" placeholder="Search photos or places…" aria-label="Search photos">
     <div class="chips" id="chips"></div>
     <div class="resultline" id="resultline"></div>
   </div>
@@ -187,6 +202,8 @@
 <footer>
   <span>John Wenman</span>
 </footer>
+
+<button type="button" id="toTop" aria-label="Back to top">&uarr;</button>
 
 <!-- Lightbox -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
@@ -468,8 +485,24 @@
       lbCount = document.getElementById('lb-count'),
       current = 0;
 
+  // Navigation stays within the currently filtered set when there is one
+  // (visibleList is maintained by the search/filter code; null = all photos).
+  var visibleList = null;
+  var lbPushed = false;
+  function allSeq() { var a = []; for (var k = 0; k < PHOTOS.length; k++) a.push(k); return a; }
+  function navSeq() { return (visibleList && visibleList.length) ? visibleList : allSeq(); }
+  function step(d) {
+    var seq = navSeq();
+    var pos = seq.indexOf(current);
+    if (pos === -1) { show(current); return; }
+    show(seq[(pos + d + seq.length) % seq.length]);
+  }
+
   function show(i) {
-    current = (i + PHOTOS.length) % PHOTOS.length;
+    var seq = navSeq();
+    var pos = seq.indexOf(i);
+    if (pos === -1) { seq = allSeq(); pos = seq.indexOf(i); }
+    current = i;
     var p = PHOTOS[current];
     lbVideo.pause();
     if (p.video) {
@@ -486,27 +519,38 @@
     lbTitle.textContent = p.title;
     lbSub.textContent = p.sub || '';
     lbSub.style.display = p.sub ? '' : 'none';
-    lbCount.textContent = (current + 1) + ' / ' + PHOTOS.length;
+    lbCount.textContent = (pos + 1) + ' / ' + seq.length;
   }
   function openLb(i) {
+    if (!lbPushed) { try { history.pushState({ jwLb: 1 }, '', '#' + slugOf(i)); } catch (e) {} lbPushed = true; }
     show(i);
     lb.classList.add('open');
     document.body.style.overflow = 'hidden';
   }
   function closeLb() {
+    if (lbPushed) { lbPushed = false; try { history.back(); } catch (e) {} }
     lbVideo.pause();
     lb.classList.remove('open');
     document.body.style.overflow = '';
   }
+  // The phone/browser Back button closes the viewer instead of leaving the page.
+  window.addEventListener('popstate', function() {
+    if (lb.classList.contains('open')) {
+      lbPushed = false;
+      lbVideo.pause();
+      lb.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  });
   document.getElementById('lb-close').addEventListener('click', closeLb);
-  document.getElementById('lb-prev').addEventListener('click', function() { show(current - 1); });
-  document.getElementById('lb-next').addEventListener('click', function() { show(current + 1); });
+  document.getElementById('lb-prev').addEventListener('click', function() { step(-1); });
+  document.getElementById('lb-next').addEventListener('click', function() { step(1); });
   lb.addEventListener('click', function(e) { if (e.target === lb) closeLb(); });
   document.addEventListener('keydown', function(e) {
     if (!lb.classList.contains('open')) return;
     if (e.key === 'Escape') closeLb();
-    if (e.key === 'ArrowLeft') show(current - 1);
-    if (e.key === 'ArrowRight') show(current + 1);
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
   });
   // Swipe to move through photos.
   var touchX = null;
@@ -514,7 +558,7 @@
   lb.addEventListener('touchend', function(e) {
     if (touchX === null) return;
     var dx = e.changedTouches[0].clientX - touchX;
-    if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
     touchX = null;
   }, { passive: true });
 </script>
@@ -553,12 +597,14 @@
   function applyFilter() {
     var q = searchBox.value.trim().toLowerCase();
     var shown = 0;
+    var vis = [];
     PHOTOS.forEach(function(p, i) {
       var hay = (p.title + ' ' + (p.sub || '') + ' ' + p.alt).toLowerCase();
       var ok = (!q || hay.indexOf(q) !== -1) && (activePlace === 'All' || placeOf(p) === activePlace);
       figs[i].style.display = ok ? '' : 'none';
-      if (ok) shown++;
+      if (ok) { shown++; vis.push(i); }
     });
+    visibleList = (q || activePlace !== 'All') ? vis : null;
     resultLine.textContent = (q || activePlace !== 'All') ? (shown + (shown === 1 ? ' photo' : ' photos')) : '';
     noMatch.style.display = shown ? 'none' : 'block';
   }
@@ -607,7 +653,7 @@
   }
   document.addEventListener('click', function(e) {
     var t = e.target;
-    if (t && t.getAttribute && t.getAttribute('data-open') !== null) openLb(parseInt(t.getAttribute('data-open'), 10));
+    if (t && t.getAttribute && t.getAttribute('data-open') !== null) { visibleList = null; openLb(parseInt(t.getAttribute('data-open'), 10)); }
   });
   function showMap(on) {
     mapWrap.hidden = !on;
@@ -645,8 +691,7 @@
       }).catch(function() {});
     }
   });
-  var _closeLb = closeLb;
-  closeLb = function() { _closeLb(); try { history.replaceState(null, '', location.pathname); } catch (e) {} };
+  // (closeLb is defined with the lightbox; it manages its own history entry.)
   function openFromHash() {
     var s = location.hash.replace('#', '');
     if (!s) return;
@@ -685,6 +730,15 @@
   });
 
   navImages.addEventListener('click', function(e) { e.preventDefault(); showMap(false); });
+</script>
+<script>
+  // Back to top.
+  var toTopBtn = document.getElementById('toTop');
+  var mapWrapEl = document.getElementById('mapwrap');
+  function syncToTop() { toTopBtn.className = (window.scrollY > 900 && mapWrapEl.hidden) ? 'show' : ''; }
+  window.addEventListener('scroll', syncToTop, { passive: true });
+  toTopBtn.addEventListener('click', function() { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  syncToTop();
 </script>
 <script>
   // Invisible visitor counter: counts one visit per browser session.
