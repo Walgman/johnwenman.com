@@ -95,14 +95,18 @@
   .lightbox .stage {
     flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
     padding: 0 clamp(12px, 4vw, 64px);
+    overflow: hidden; touch-action: none;
   }
   .lightbox .stage img {
     max-width: 100%; max-height: 100%; object-fit: contain;
     box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    transform-origin: center center;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none;
   }
   .lightbox .stage video {
     max-width: 100%; max-height: 100%; object-fit: contain;
     box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    transform-origin: center center;
   }
   .grid figure { position: relative; }
 
@@ -761,6 +765,8 @@
       lbImg.style.display = '';
       lbImg.src = p.src; lbImg.alt = p.alt;
     }
+    zoomEl = p.video ? lbVideo : lbImg;
+    resetZoom();
     lbTitle.textContent = p.title;
     lbSub.textContent = p.sub || '';
     lbSub.style.display = p.sub ? '' : 'none';
@@ -799,15 +805,97 @@
     if (e.key === 'ArrowLeft') step(-1);
     if (e.key === 'ArrowRight') step(1);
   });
-  // Swipe to move through photos.
-  var touchX = null;
-  lb.addEventListener('touchstart', function(e) { touchX = e.changedTouches[0].clientX; }, { passive: true });
-  lb.addEventListener('touchend', function(e) {
-    if (touchX === null) return;
-    var dx = e.changedTouches[0].clientX - touchX;
-    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
-    touchX = null;
-  }, { passive: true });
+  // Zoom, pan and swipe in the viewer. Pinch, double-tap or the mouse
+  // wheel zooms the photo itself; one finger drags it while zoomed, and
+  // swipes to the next/previous photo only at fit size. (The old swipe
+  // handler read a pinch as a swipe, so zooming made the photo jump back
+  // and forwards, and the browser page-zoomed the whole viewer.)
+  var stage = lb.querySelector('.stage');
+  var zoomEl = null, zScale = 1, zX = 0, zY = 0;
+  var pointers = new Map();
+  var pinchDist = 0, swipeStart = null, gesturePinched = false, lastTap = 0;
+  function applyZoom() {
+    if (!zoomEl) return;
+    zoomEl.style.transform = (zScale === 1 && zX === 0 && zY === 0) ? '' :
+      'translate(' + zX + 'px,' + zY + 'px) scale(' + zScale + ')';
+  }
+  function clampPan() {
+    if (!zoomEl) return;
+    var mx = Math.max(0, (zScale - 1) * zoomEl.clientWidth / 2) + 30;
+    var my = Math.max(0, (zScale - 1) * zoomEl.clientHeight / 2) + 30;
+    zX = Math.min(mx, Math.max(-mx, zX));
+    zY = Math.min(my, Math.max(-my, zY));
+  }
+  function setScale(s) {
+    zScale = Math.min(4, Math.max(1, s));
+    if (zScale === 1) { zX = 0; zY = 0; }
+    clampPan(); applyZoom();
+  }
+  function resetZoom() {
+    zScale = 1; zX = 0; zY = 0;
+    lbImg.style.transform = ''; lbVideo.style.transform = '';
+    pointers.clear(); pinchDist = 0; swipeStart = null;
+  }
+  stage.addEventListener('pointerdown', function(e) {
+    if (e.target === lbVideo) return; // leave the video's own controls alone
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+    if (pointers.size === 1) { swipeStart = { x: e.clientX, y: e.clientY }; gesturePinched = false; }
+    if (pointers.size === 2) {
+      gesturePinched = true;
+      var pts = Array.from(pointers.values());
+      pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+  });
+  stage.addEventListener('pointermove', function(e) {
+    if (!pointers.has(e.pointerId)) return;
+    var prev = pointers.get(e.pointerId);
+    var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      var pts = Array.from(pointers.values());
+      var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchDist > 0) setScale(zScale * d / pinchDist);
+      pinchDist = d;
+      zX += dx / 2; zY += dy / 2; clampPan(); applyZoom();
+    } else if (pointers.size === 1 && zScale > 1) {
+      zX += dx; zY += dy; clampPan(); applyZoom();
+    }
+  });
+  function endPointer(e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (pointers.size) return;
+    var wasPinch = gesturePinched, start = swipeStart;
+    swipeStart = null; pinchDist = 0;
+    if (wasPinch || !start) return;
+    var dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+      var now = Date.now();
+      if (now - lastTap < 300) {
+        lastTap = 0;
+        if (zScale > 1) { resetZoom(); return; }
+        var r = stage.getBoundingClientRect();
+        var tx = e.clientX - (r.left + r.width / 2), ty = e.clientY - (r.top + r.height / 2);
+        zX = -1.5 * tx; zY = -1.5 * ty;
+        setScale(2.5);
+      } else lastTap = now;
+      return;
+    }
+    if (zScale === 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { lastTap = 0; step(dx < 0 ? 1 : -1); }
+  }
+  stage.addEventListener('pointerup', endPointer);
+  stage.addEventListener('pointercancel', function(e) {
+    pointers.delete(e.pointerId);
+    if (!pointers.size) { swipeStart = null; pinchDist = 0; }
+  });
+  stage.addEventListener('wheel', function(e) {
+    if (!zoomEl || zoomEl === lbVideo) return;
+    e.preventDefault();
+    setScale(zScale * (e.deltaY < 0 ? 1.12 : 0.89));
+  }, { passive: false });
+  // Stop iOS Safari page-zooming the viewer behind the pinch.
+  lb.addEventListener('gesturestart', function(e) { e.preventDefault(); });
 </script>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
