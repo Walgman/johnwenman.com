@@ -105,6 +105,36 @@
     box-shadow: 0 24px 80px rgba(0,0,0,0.5);
   }
   .grid figure { position: relative; }
+
+  /* Videos view */
+  .videogrid {
+    padding: 0 clamp(20px, 5vw, 72px);
+    display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start;
+  }
+  .videogrid figure { margin: 0; flex: 1 1 320px; max-width: 620px; }
+  .videogrid button {
+    appearance: none; display: block; width: 100%; padding: 0; margin: 0;
+    border: 0; background: none; cursor: pointer; text-align: left;
+  }
+  .videogrid .thumbwrap { position: relative; }
+  .videogrid img { display: block; width: 100%; height: auto; background: #E8E6E1; transition: opacity 0.25s ease; }
+  .videogrid button:hover img, .videogrid button:focus-visible img { opacity: 0.88; }
+  .videogrid button:focus-visible { outline: 2px solid #1A1A18; outline-offset: 4px; }
+  .playbadge {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .playbadge span {
+    width: 62px; height: 62px; border-radius: 50%;
+    background: rgba(0,0,0,0.55); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; padding-left: 5px;
+  }
+  .videogrid figcaption { padding-top: 10px; display: flex; flex-direction: column; gap: 2px; }
+  .videogrid .vt { font-size: 16px; font-weight: 500; color: #1A1A18; }
+  .videogrid .vs { font-size: 13px; color: #6B6B67; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: 0.02em; }
+  .videoframe { width: min(1100px, 100%); aspect-ratio: 16 / 9; background: #000; box-shadow: 0 24px 80px rgba(0,0,0,0.5); }
+  .videoframe iframe { width: 100%; height: 100%; border: 0; display: block; }
   .lightbox .cap {
     flex: none; text-align: center;
     padding: 18px 20px 28px;
@@ -190,6 +220,7 @@
   </div>
   <nav>
     <a href="#photos" id="nav-images" class="on">Images</a>
+    <a href="#videos" id="nav-videos">Videos</a>
     <a href="#map" id="nav-map">Map</a>
   </nav>
 </header>
@@ -205,6 +236,9 @@
   <section id="mapwrap" hidden aria-label="Map of photo locations">
     <div class="maptools"><button type="button" id="tour-btn">Take the tour</button></div>
     <div id="map"></div>
+  </section>
+  <section id="videoswrap" hidden aria-label="Videos">
+    <div class="videogrid" id="videos"></div>
   </section>
 
 </main>
@@ -225,6 +259,16 @@
   <div class="cap"><h2 id="lb-title"></h2><p id="lb-sub"></p></div>
   <button type="button" class="nav prev" id="lb-prev" aria-label="Previous photo">&#8249;</button>
   <button type="button" class="nav next" id="lb-next" aria-label="Next photo">&#8250;</button>
+</div>
+
+<!-- Video viewer (YouTube embeds) -->
+<div class="lightbox" id="videobox" role="dialog" aria-modal="true" aria-label="Video viewer">
+  <div class="bar">
+    <span class="count"></span>
+    <span class="actions"><button type="button" id="vb-close" aria-label="Close">Close &times;</button></span>
+  </div>
+  <div class="stage"><div class="videoframe"><iframe id="vb-frame" src="" title="Video player" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>
+  <div class="cap"><h2 id="vb-title"></h2><p id="vb-sub"></p></div>
 </div>
 
 <script>
@@ -869,6 +913,9 @@
     grid.style.display = on ? 'none' : '';
     toolbar.style.display = on ? 'none' : '';
     noMatch.style.display = 'none';
+    videosWrap.hidden = true;
+    navVideos.className = '';
+    if (videosEntryActive) videosEntryActive = false;
     navImages.className = on ? '' : 'on';
     navMap.className = on ? 'on' : '';
     if (on) { initMap(); setTimeout(function() { map.invalidateSize(); }, 60); }
@@ -881,8 +928,17 @@
   }
   window.jwHandlePop = function(e) {
     var st = e.state;
-    if (st && st.jwView === 'map') { mapEntryActive = true; showMap(true, true); }
-    else if (mapEntryActive) { mapEntryActive = false; showMap(false, true); }
+    if (videoEntryActive && !(st && st.jwView === 'video')) closeVideo(true);
+    if (st && st.jwView === 'map') {
+      if (videosEntryActive) { videosEntryActive = false; showVideos(false, true); }
+      mapEntryActive = true; showMap(true, true);
+    } else if (st && st.jwView === 'videos') {
+      if (mapEntryActive) { mapEntryActive = false; showMap(false, true); }
+      videosEntryActive = true; showVideos(true, true);
+    } else {
+      if (mapEntryActive) { mapEntryActive = false; showMap(false, true); }
+      if (videosEntryActive) { videosEntryActive = false; showVideos(false, true); }
+    }
   };
   navMap.addEventListener('click', function(e) { e.preventDefault(); showMap(true); });
   // Deep links, Share, View on map, Surprise me, Tour.
@@ -963,8 +1019,98 @@
 
   navImages.addEventListener('click', function(e) {
     e.preventDefault();
-    if (mapEntryActive) { try { history.back(); } catch (e) { showMap(false); } }
-    else showMap(false);
+    if (mapEntryActive || videosEntryActive) { try { history.back(); } catch (e) { showMap(false); showVideos(false); } }
+    else { showMap(false); showVideos(false); }
+  });
+
+  // Videos view: YouTube embeds, posters hosted on the site.
+  var VIDEOS = [
+    { yt: "7aOLpz7qBn8", poster: "jungle-morning-video.jpg", title: "Morning over the Jungle", sub: "" },
+    { yt: "iagyEnPq7OI", poster: "corfe-castle-video.jpg", title: "Corfe Castle", sub: "Corfe Castle, Dorset, England" },
+    { yt: "jaYMPLcjYFQ", poster: "dead-forest-video.jpg", title: "Dead Forest", sub: "" },
+    { yt: "pqUwLd4KMsw", poster: "christchurch-priory-video.jpg", title: "Christchurch Priory", sub: "Christchurch, Dorset, England" },
+    { yt: "fFg5hKOqwV8", poster: "hurst-castle-video.jpg", title: "Hurst Castle", sub: "Hurst Spit, Hampshire, England" }
+  ];
+  var videosWrap = document.getElementById('videoswrap');
+  var videosGrid = document.getElementById('videos');
+  var navVideos = document.getElementById('nav-videos');
+  VIDEOS.forEach(function(v, i) {
+    var fig = document.createElement('figure');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Play video: ' + v.title);
+    var wrap = document.createElement('div');
+    wrap.className = 'thumbwrap';
+    var img = document.createElement('img');
+    img.src = v.poster; img.alt = v.title; img.loading = 'lazy';
+    var badge = document.createElement('span');
+    badge.className = 'playbadge';
+    badge.innerHTML = '<span>&#9654;</span>';
+    wrap.appendChild(img); wrap.appendChild(badge);
+    btn.appendChild(wrap);
+    btn.addEventListener('click', function() { openVideo(i); });
+    var cap = document.createElement('figcaption');
+    cap.innerHTML = '<span class="vt"></span>' + (v.sub ? '<span class="vs"></span>' : '');
+    cap.querySelector('.vt').textContent = v.title;
+    if (v.sub) cap.querySelector('.vs').textContent = v.sub;
+    fig.appendChild(btn); fig.appendChild(cap);
+    videosGrid.appendChild(fig);
+  });
+  var videosEntryActive = false;
+  function showVideos(on, viaPop) {
+    videosWrap.hidden = !on;
+    if (on) {
+      mapWrap.hidden = true;
+      if (mapEntryActive) mapEntryActive = false;
+      grid.style.display = 'none';
+      toolbar.style.display = 'none';
+      noMatch.style.display = 'none';
+      navImages.className = '';
+      navMap.className = '';
+      navVideos.className = 'on';
+    } else {
+      grid.style.display = '';
+      toolbar.style.display = '';
+      navVideos.className = '';
+      navImages.className = 'on';
+      navMap.className = '';
+      applyFilter();
+    }
+    if (!viaPop && on && !videosEntryActive) {
+      try { history.pushState({ jwView: 'videos' }, '', '#videos'); } catch (e) {}
+      videosEntryActive = true;
+    }
+    if (!on) videosEntryActive = false;
+  }
+  navVideos.addEventListener('click', function(e) { e.preventDefault(); showVideos(true); });
+  // Video viewer.
+  var vbox = document.getElementById('videobox');
+  var vbFrame = document.getElementById('vb-frame');
+  var vbTitle = document.getElementById('vb-title');
+  var vbSub = document.getElementById('vb-sub');
+  var videoEntryActive = false;
+  function openVideo(i) {
+    var v = VIDEOS[i];
+    vbFrame.src = 'https://www.youtube-nocookie.com/embed/' + v.yt + '?autoplay=1&rel=0';
+    vbTitle.textContent = v.title;
+    vbSub.textContent = v.sub || '';
+    vbSub.style.display = v.sub ? '' : 'none';
+    vbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    try { history.pushState({ jwView: 'video' }, '', '#videos'); } catch (e) {}
+    videoEntryActive = true;
+  }
+  function closeVideo(viaPop) {
+    vbFrame.src = '';
+    vbox.classList.remove('open');
+    document.body.style.overflow = '';
+    if (videoEntryActive && !viaPop) { try { history.back(); } catch (e) {} }
+    videoEntryActive = false;
+  }
+  document.getElementById('vb-close').addEventListener('click', function() { closeVideo(false); });
+  vbox.addEventListener('click', function(e) { if (e.target === vbox) closeVideo(false); });
+  document.addEventListener('keydown', function(e) {
+    if (vbox.classList.contains('open') && e.key === 'Escape') closeVideo(false);
   });
 </script>
 <script>
