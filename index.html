@@ -117,8 +117,8 @@
   #lb-track .cell { flex: 0 0 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
   #lightbox .bar, #lightbox .cap, #lightbox .nav { transition: opacity 0.35s ease; }
   #lightbox.chrome-hidden .bar, #lightbox.chrome-hidden .cap, #lightbox.chrome-hidden .nav { opacity: 0; pointer-events: none; }
-  html.jsfade .grid figure { opacity: 0; transform: scale(var(--rs, 0.6)); transform-origin: 50% 0; transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
-  html.jsfade .grid figure.in { opacity: 1; transform: scale(1); }
+  html.jsfade .grid figure { opacity: 0; }
+  html.jsfade .grid figure.in { opacity: 1; }
   @media (prefers-reduced-motion: reduce) {
     .lightbox.open { animation: none; }
     #lightbox .stage img, #lightbox .stage video, #lightbox .bar, #lightbox .cap, #lightbox .nav, html.jsfade .grid figure { transition: none; }
@@ -1036,19 +1036,23 @@
   // stagger, so the effect is seen rather than over during the load.
   document.documentElement.classList.add('jsfade');
   function prepReveal(f) {
-    f.style.setProperty('--rs', (0.54 + Math.random() * 0.14).toFixed(3));
-    f.style.transitionDuration = (0.5 + Math.random() * 0.5).toFixed(2) + 's';
-    f.style.transitionDelay = '';
+    f.dataset.rs = (0.54 + Math.random() * 0.14).toFixed(3);
+    f.dataset.rdur = String(Math.round(500 + Math.random() * 500));
   }
   figs.forEach(prepReveal);
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function revealNow(f, delay) {
-    // Promote the photo to its own layer just for the animation, so the
-    // browser is not re-painting a big image every frame (a jolt on the
-    // early photos); released again once the reveal has finished.
-    f.style.willChange = 'transform, opacity';
-    f.style.transitionDelay = delay + 'ms';
-    f.classList.add('in');
-    setTimeout(function() { f.style.willChange = ''; }, 2000);
+    if (reducedMotion || !f.animate) { f.classList.add('in'); return; }
+    var rs = parseFloat(f.dataset.rs || '0.6');
+    var dur = parseInt(f.dataset.rdur || '700', 10);
+    var anim = f.animate([
+      { opacity: 0, transform: 'scale(' + rs + ')', transformOrigin: '50% 0' },
+      { opacity: 1, transform: 'scale(1)', transformOrigin: '50% 0' }
+    ], { duration: dur, delay: delay, easing: 'ease-out', fill: 'backwards' });
+    var done = false;
+    var finish = function() { if (done) return; done = true; f.classList.add('in'); };
+    anim.onfinish = finish;
+    setTimeout(finish, delay + dur + 500);
   }
   // A photo only dissolves once its image has actually loaded and
   // decoded — otherwise its box expands empty and the picture pops in
@@ -1096,18 +1100,11 @@
   // is reset and freshly randomised, and the observer brings the newly
   // shown ones in again.
   function replayReveal() {
-    // Snap every photo back to hidden with NO animation first: letting
-    // them transition back out collided with the reveal that followed
-    // (the browser saw no net change, so the second or third photo of
-    // every category simply sat there, fully shown, and the whole
-    // switch felt like it paused before starting).
     figs.forEach(function(f) {
-      f.style.transition = 'none';
+      if (f.getAnimations) f.getAnimations().forEach(function(a) { a.cancel(); });
       f.classList.remove('in');
       prepReveal(f);
     });
-    void grid.offsetWidth;
-    figs.forEach(function(f) { f.style.transition = ''; });
     // Fetch the new category's first photos at once, not lazily.
     var eager = 0;
     figs.forEach(function(f) {
@@ -1115,13 +1112,7 @@
       var im = f.querySelector('img');
       if (im && !im.complete) { im.loading = 'eager'; eager++; }
     });
-    // Let the hidden state actually paint before revealing again, or
-    // the browser skips the animation for the photos it can do at once.
-    requestAnimationFrame(function() {
-      requestAnimationFrame(function() {
-        figs.forEach(function(f) { if (io) io.observe(f); else f.classList.add('in'); });
-      });
-    });
+    figs.forEach(function(f) { if (io) io.observe(f); else f.classList.add('in'); });
   }
   // Lay the grid out in columns filled ACROSS: the first photos run along
   // the top row, not down the first column.
