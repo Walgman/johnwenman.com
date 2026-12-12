@@ -1078,7 +1078,7 @@
       entries.forEach(function(en) {
         if (en.isIntersecting) {
           io.unobserve(en.target);
-          revealWhenReady(en.target, Math.min(k++ * 120, 600));
+          revealWhenReady(en.target, Math.min(k++ * 100, 450));
         }
       });
     }, { rootMargin: '80px' });
@@ -1096,10 +1096,31 @@
   // is reset and freshly randomised, and the observer brings the newly
   // shown ones in again.
   function replayReveal() {
+    // Snap every photo back to hidden with NO animation first: letting
+    // them transition back out collided with the reveal that followed
+    // (the browser saw no net change, so the second or third photo of
+    // every category simply sat there, fully shown, and the whole
+    // switch felt like it paused before starting).
     figs.forEach(function(f) {
+      f.style.transition = 'none';
       f.classList.remove('in');
       prepReveal(f);
-      if (io) io.observe(f); else f.classList.add('in');
+    });
+    void grid.offsetWidth;
+    figs.forEach(function(f) { f.style.transition = ''; });
+    // Fetch the new category's first photos at once, not lazily.
+    var eager = 0;
+    figs.forEach(function(f) {
+      if (eager >= 8 || f.style.display === 'none') return;
+      var im = f.querySelector('img');
+      if (im && !im.complete) { im.loading = 'eager'; eager++; }
+    });
+    // Let the hidden state actually paint before revealing again, or
+    // the browser skips the animation for the photos it can do at once.
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        figs.forEach(function(f) { if (io) io.observe(f); else f.classList.add('in'); });
+      });
     });
   }
   // Lay the grid out in columns filled ACROSS: the first photos run along
