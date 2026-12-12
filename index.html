@@ -1041,7 +1041,7 @@
   function prepReveal(f) {
     f._gen = (f._gen || 0) + 1;
     f.style.willChange = '';
-    f.dataset.rs = (0.48 + Math.random() * 0.12).toFixed(3);
+    f.dataset.rs = (0.62 + Math.random() * 0.10).toFixed(3);
     f.dataset.rdur = String(Math.round(750 + Math.random() * 550));
   }
   figs.forEach(prepReveal);
