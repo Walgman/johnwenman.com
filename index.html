@@ -1029,12 +1029,15 @@
   // random duration — and photos revealed together cascade with a small
   // stagger, so the effect is seen rather than over during the load.
   document.documentElement.classList.add('jsfade');
-  figs.forEach(function(f) {
+  function prepReveal(f) {
     f.style.setProperty('--rs', (0.54 + Math.random() * 0.14).toFixed(3));
     f.style.transitionDuration = (0.5 + Math.random() * 0.5).toFixed(2) + 's';
-  });
+    f.style.transitionDelay = '';
+  }
+  figs.forEach(prepReveal);
+  var io = null;
   if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function(entries) {
+    io = new IntersectionObserver(function(entries) {
       var k = 0;
       entries.forEach(function(en) {
         if (en.isIntersecting) {
@@ -1049,6 +1052,17 @@
     setTimeout(function() { figs.forEach(function(f) { io.observe(f); }); }, 250);
   } else {
     figs.forEach(function(f) { f.classList.add('in'); });
+  }
+  // Switching category replays the reveal — Versace's galleries load
+  // fresh each time, so a revealed photo is not locked in. Every photo
+  // is reset and freshly randomised, and the observer brings the newly
+  // shown ones in again.
+  function replayReveal() {
+    figs.forEach(function(f) {
+      f.classList.remove('in');
+      prepReveal(f);
+      if (io) io.observe(f); else f.classList.add('in');
+    });
   }
   // Lay the grid out in columns filled ACROSS: the first photos run along
   // the top row, not down the first column.
@@ -1103,6 +1117,7 @@
       activePlace = name;
       Array.prototype.forEach.call(chipsBox.children, function(c) { c.className = c.textContent === name ? 'on' : ''; });
       applyFilter();
+      replayReveal();
     });
     chipsBox.appendChild(b);
   }
@@ -1123,7 +1138,10 @@
     noMatch.style.display = shown ? 'none' : 'block';
     layoutGrid();
   }
-  searchBox.addEventListener('input', applyFilter);
+  searchBox.addEventListener('input', function() {
+    applyFilter();
+    if (!searchBox.value.trim()) replayReveal();
+  });
 
   // Images / Map view toggle.
   var mapWrap = document.getElementById('mapwrap');
