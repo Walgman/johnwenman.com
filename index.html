@@ -40,7 +40,7 @@
     display: flex; gap: 44px; align-items: flex-start;
   }
   .grid .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
-  .grid figure { margin: 0 0 clamp(56px, 9vw, 130px); width: 100%; max-width: 660px; -webkit-transform-origin: 50% 0; transform-origin: 50% 0; }
+  .grid figure { margin: 0 0 clamp(95px, 9vw, 130px); width: 100%; max-width: 660px; -webkit-transform-origin: 50% 0; transform-origin: 50% 0; }
   .grid button {
     appearance: none; display: block; width: 100%; padding: 0; margin: 0;
     border: 0; background: none; cursor: zoom-in; text-align: left;
@@ -1038,7 +1038,7 @@
   function prepReveal(f) {
     f._gen = (f._gen || 0) + 1;
     f.style.willChange = '';
-    f.dataset.rs = (0.54 + Math.random() * 0.14).toFixed(3);
+    f.dataset.rs = (0.48 + Math.random() * 0.12).toFixed(3);
     f.dataset.rdur = String(Math.round(750 + Math.random() * 550));
   }
   figs.forEach(prepReveal);
@@ -1052,7 +1052,7 @@
     f.style.willChange = 'transform, opacity';
     var a = f.animate([
       { opacity: 0.001, transform: 'scale(' + rs + ')' },
-      { opacity: 0.55, offset: 0.5 },
+      { opacity: 0.42, offset: 0.5 },
       { opacity: 1, transform: 'scale(1)' }
     ], { duration: dur, delay: delay, easing: 'cubic-bezier(0.25, 0.6, 0.3, 1)', fill: 'both' });
     a.pause();
