@@ -112,13 +112,6 @@
   @keyframes lbIn { from { opacity: 0; } to { opacity: 1; } }
   #lightbox .stage { display: grid; place-items: center; }
   #lightbox .stage img, #lightbox .stage video { grid-area: 1 / 1; transition: opacity 0.38s ease; }
-  #lightbox .amb {
-    position: absolute; inset: 0; z-index: 0; pointer-events: none;
-    background-size: cover; background-position: center;
-    filter: blur(55px) saturate(1.25); transform: scale(1.25);
-    opacity: 0.5; transition: opacity 0.3s ease;
-  }
-  #lightbox .bar, #lightbox .stage, #lightbox .cap { position: relative; z-index: 1; }
   #lightbox .bar, #lightbox .cap, #lightbox .nav { transition: opacity 0.35s ease; }
   #lightbox.chrome-hidden .bar, #lightbox.chrome-hidden .cap, #lightbox.chrome-hidden .nav { opacity: 0; pointer-events: none; }
   html.jsfade .grid figure { opacity: 0; transform: translateY(10px); transition: opacity 0.55s ease, transform 0.55s ease; }
@@ -274,7 +267,6 @@
 
 <!-- Lightbox -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
-  <div class="amb" id="lb-amb"></div>
   <div class="bar">
     <span class="count" id="lb-count"></span>
     <span class="actions"><button type="button" id="lb-map">View on map</button><button type="button" id="lb-share">Share</button><button type="button" id="lb-close" aria-label="Close">Close &times;</button></span>
@@ -771,9 +763,7 @@
   // Two stacked image layers let photos crossfade properly: the new photo
   // fades in over the old one (no black gap, no half-faded swap).
   var frontImg = lbImg, swapToken = 0;
-  // Ambient backdrop (a blurred glow of the current photo) and the
-  // auto-hiding viewer chrome.
-  var ambEl = document.getElementById('lb-amb'), ambToken = 0;
+  // Auto-hiding viewer chrome.
   var chromeTimer = null;
   function showChrome() {
     lb.classList.remove('chrome-hidden');
@@ -825,13 +815,6 @@
     lbSub.textContent = p.sub || '';
     lbSub.style.display = p.sub ? '' : 'none';
     lbCount.textContent = (pos + 1) + ' / ' + seq.length;
-    var at = ++ambToken;
-    ambEl.style.opacity = '0';
-    setTimeout(function() {
-      if (at !== ambToken) return;
-      ambEl.style.backgroundImage = 'url("' + p.src + '")';
-      ambEl.style.opacity = '';
-    }, 200);
     resetZoom();
     if (p.video) {
       swapToken++;
