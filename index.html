@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Images — John Wenman</title>
+<title>John Wenman</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="John Wenman">
+<meta property="og:description" content="Photos I took of places I’ve been and some videos.">
+<meta property="og:url" content="https://johnwenman.com/">
+<meta property="og:image" content="https://johnwenman.com/bagan-balloons.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="1200">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Images from everyday life, taken on my iPhone.">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -262,19 +270,32 @@
   header .name { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
   header .tagline { font-size: 14px; line-height: 1.4; margin-top: 6px; color: #8E8E93; }
   header > div { padding: 0; }
-  header nav { gap: 0 24px; margin-top: 20px; font-size: 18px; }
+  header nav { gap: 0 24px; margin-top: 8px; font-size: 18px; }
   header nav a, header nav a.on { font-weight: 500; padding: 4px 0 6px; border-bottom: 1.5px solid transparent; }
   header nav a { color: #8E8E93; }
   header nav a.on { border-bottom-color: currentColor; }
-  .toolbar { padding-top: 14px; }
+  .toolbar { padding-top: 10px; }
   .toolbar input[type="search"] { font-size: 16px; height: 40px; padding-top: 0; padding-bottom: 0; }
-  .chips { margin-top: 12px; }
-  .chips button { font-size: 15.5px; font-weight: 500; height: 38px; padding: 0 17px; }
+  .chips { margin-top: 10px; }
+  .chips button { font-size: 15.5px; font-weight: 500; height: 38px; padding: 0 17px; border: 0; background: #1C1C1E; }
+  .chips button.on { background: #F5F4F0; }
+  .chips button:focus-visible { outline: 2px solid #F5F4F0; outline-offset: -2px; }
   .resultline, .videogrid .vs, .lightbox .bar .count { letter-spacing: 0; }
   .about h2, footer { letter-spacing: 0.04em; }
   .about p { font-weight: 400; font-size: clamp(18px, 2.2vw, 24px); }
   .lightbox .cap h2 { font-size: clamp(18px, 2.4vw, 24px); }
   .leaflet-container, .lightbox button { font-family: inherit; }
+</style>
+<style>
+  /* Search behind a magnifier icon */
+  header nav { align-items: center; }
+  #search-toggle { appearance: none; background: none; border: 0; color: #8E8E93; margin-left: auto; width: 36px; height: 32px; display: flex; align-items: center; justify-content: flex-end; cursor: pointer; }
+  #search-toggle[aria-expanded="true"] { color: #fff; }
+  body:has(#toolbar[style*="none"]) #search-toggle { visibility: hidden; }
+  .toolbar input[type="search"] { display: none; }
+  .toolbar.searching input[type="search"] { display: block; margin-bottom: 10px; }
+  .toolbar .chips { margin-top: 0; }
+  @media (max-width: 600px) { header nav { width: 100%; } }
 </style>
 </head>
 <body>
@@ -287,6 +308,7 @@
     <a href="#photos" id="nav-images" class="on">Images</a>
     <a href="#videos" id="nav-videos">Videos</a>
     <a href="#map" id="nav-map">Map</a>
+  <button type="button" id="search-toggle" aria-label="Search" aria-expanded="false" aria-controls="search"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   </nav>
 </header>
 
@@ -1556,6 +1578,17 @@
       fetch('https://abacus.jasoncameron.dev/hit/johnwenman-com/site-visits', { keepalive: true }).catch(function() {});
     }
   } catch (e) {}
+</script>
+<script>
+  (function () {
+    var t = document.getElementById('search-toggle'), box = document.getElementById('search'), bar = document.getElementById('toolbar');
+    t.addEventListener('click', function () {
+      var open = bar.classList.toggle('searching');
+      t.setAttribute('aria-expanded', open);
+      if (open) { box.focus(); }
+      else if (box.value) { box.value = ''; box.dispatchEvent(new Event('input', { bubbles: true })); }
+    });
+  })();
 </script>
 </body>
 </html>
