@@ -1054,7 +1054,7 @@
       { opacity: 0.001, transform: 'scale(' + rs + ')' },
       { opacity: 0.55, offset: 0.5 },
       { opacity: 1, transform: 'scale(1)' }
-    ], { duration: dur, delay: delay, easing: 'ease-out', fill: 'both' });
+    ], { duration: dur, delay: delay, easing: 'cubic-bezier(0.25, 0.6, 0.3, 1)', fill: 'both' });
     a.pause();
     a.onfinish = function() {
       if (gen !== f._gen) return;
@@ -1100,11 +1100,14 @@
   var io = null;
   if ('IntersectionObserver' in window) {
     io = new IntersectionObserver(function(entries) {
-      var k = 0;
       entries.forEach(function(en) {
         if (en.isIntersecting) {
           io.unobserve(en.target);
-          revealWhenReady(en.target, Math.min(k++ * 100, 450));
+          // Random arrival, Versace-style: about a third start at
+          // once, the rest trail in over the next half-second or so,
+          // instead of a neat one-after-another queue.
+          var delay = Math.random() < 0.35 ? 0 : 80 + Math.random() * 370;
+          revealWhenReady(en.target, Math.round(delay));
         }
       });
     }, { rootMargin: '0px 0px -8% 0px' });
