@@ -110,8 +110,9 @@
   }
   .lightbox.open { animation: lbIn 0.3s ease; }
   @keyframes lbIn { from { opacity: 0; } to { opacity: 1; } }
-  #lightbox .stage { display: grid; place-items: center; }
-  #lightbox .stage img, #lightbox .stage video { grid-area: 1 / 1; transition: opacity 0.38s ease; }
+  #lightbox .stage { position: relative; }
+  #lightbox .stage img, #lightbox .stage video { transition: opacity 0.38s ease; }
+  #lb-img2 { position: absolute; inset: 0; margin: auto; }
   #lightbox .bar, #lightbox .cap, #lightbox .nav { transition: opacity 0.35s ease; }
   #lightbox.chrome-hidden .bar, #lightbox.chrome-hidden .cap, #lightbox.chrome-hidden .nav { opacity: 0; pointer-events: none; }
   html.jsfade .grid figure { opacity: 0; transform: translateY(10px); transition: opacity 0.55s ease, transform 0.55s ease; }
@@ -760,9 +761,11 @@
     show(seq[(pos + d + seq.length) % seq.length]);
   }
 
-  // Two stacked image layers let photos crossfade properly: the new photo
-  // fades in over the old one (no black gap, no half-faded swap).
-  var frontImg = lbImg, swapToken = 0;
+  // Crossfade: lbImg is the base layer (in normal flow, so the stage's
+  // proven flex sizing fits it to the screen); lbImg2 is an absolutely
+  // positioned overlay that fades the new photo in over the base, then
+  // hands the photo down to the base layer and steps aside.
+  var swapToken = 0;
   // Auto-hiding viewer chrome.
   var chromeTimer = null;
   function showChrome() {
@@ -775,33 +778,35 @@
   lb.addEventListener('pointerdown', showChrome);
   lb.addEventListener('mousemove', showChrome);
   function crossfadeTo(p) {
-    var incoming = (frontImg === lbImg) ? lbImg2 : lbImg;
-    var outgoing = frontImg;
     var token = ++swapToken;
     var went = false;
-    incoming.style.transform = '';
-    incoming.alt = p.alt;
-    incoming.src = p.src;
-    incoming.style.display = '';
-    incoming.style.opacity = '0';
-    zoomEl = incoming;
+    lbImg2.style.transform = '';
+    lbImg2.alt = p.alt;
+    lbImg2.src = p.src;
+    lbImg2.style.display = '';
+    lbImg2.style.opacity = '0';
+    zoomEl = lbImg2;
     var go = function() {
       if (went || token !== swapToken) return;
       went = true;
       requestAnimationFrame(function() {
         if (token !== swapToken) return;
-        incoming.style.opacity = '1';
-        outgoing.style.opacity = '0';
+        lbImg2.style.opacity = '1';
         setTimeout(function() {
           if (token !== swapToken) return;
-          outgoing.style.display = 'none';
-          outgoing.style.opacity = '';
-          frontImg = incoming;
-        }, 420);
+          // Settle: the base layer takes the photo (already decoded, so no
+          // flicker) and the overlay steps aside.
+          lbImg.src = p.src; lbImg.alt = p.alt;
+          lbImg.style.display = '';
+          if (zoomEl === lbImg2) { lbImg.style.transform = lbImg2.style.transform; zoomEl = lbImg; }
+          lbImg2.style.display = 'none';
+          lbImg2.style.opacity = '';
+          lbImg2.style.transform = '';
+        }, 400);
       });
     };
-    if (incoming.decode) incoming.decode().then(go, go);
-    else { incoming.onload = go; incoming.onerror = go; }
+    if (lbImg2.decode) lbImg2.decode().then(go, go);
+    else { lbImg2.onload = go; lbImg2.onerror = go; }
     setTimeout(go, 600);
   }
 
