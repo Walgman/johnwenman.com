@@ -112,6 +112,21 @@
   @keyframes lbIn { from { opacity: 0; } to { opacity: 1; } }
   #lightbox .stage { display: grid; place-items: center; }
   #lightbox .stage img, #lightbox .stage video { grid-area: 1 / 1; transition: opacity 0.38s ease; }
+  #lightbox .amb {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background-size: cover; background-position: center;
+    filter: blur(55px) saturate(1.25); transform: scale(1.25);
+    opacity: 0.5; transition: opacity 0.3s ease;
+  }
+  #lightbox .bar, #lightbox .stage, #lightbox .cap { position: relative; z-index: 1; }
+  #lightbox .bar, #lightbox .cap, #lightbox .nav { transition: opacity 0.35s ease; }
+  #lightbox.chrome-hidden .bar, #lightbox.chrome-hidden .cap, #lightbox.chrome-hidden .nav { opacity: 0; pointer-events: none; }
+  html.jsfade .grid figure { opacity: 0; transform: translateY(10px); transition: opacity 0.55s ease, transform 0.55s ease; }
+  html.jsfade .grid figure.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .lightbox.open { animation: none; }
+    #lightbox .stage img, #lightbox .stage video, #lightbox .bar, #lightbox .cap, #lightbox .nav, html.jsfade .grid figure { transition: none; }
+  }
   .grid figure { position: relative; }
 
   /* Videos view */
@@ -259,6 +274,7 @@
 
 <!-- Lightbox -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="amb" id="lb-amb"></div>
   <div class="bar">
     <span class="count" id="lb-count"></span>
     <span class="actions"><button type="button" id="lb-map">View on map</button><button type="button" id="lb-share">Share</button><button type="button" id="lb-close" aria-label="Close">Close &times;</button></span>
@@ -755,6 +771,19 @@
   // Two stacked image layers let photos crossfade properly: the new photo
   // fades in over the old one (no black gap, no half-faded swap).
   var frontImg = lbImg, swapToken = 0;
+  // Ambient backdrop (a blurred glow of the current photo) and the
+  // auto-hiding viewer chrome.
+  var ambEl = document.getElementById('lb-amb'), ambToken = 0;
+  var chromeTimer = null;
+  function showChrome() {
+    lb.classList.remove('chrome-hidden');
+    if (chromeTimer) clearTimeout(chromeTimer);
+    chromeTimer = setTimeout(function() {
+      if (lb.classList.contains('open')) lb.classList.add('chrome-hidden');
+    }, 2600);
+  }
+  lb.addEventListener('pointerdown', showChrome);
+  lb.addEventListener('mousemove', showChrome);
   function crossfadeTo(p) {
     var incoming = (frontImg === lbImg) ? lbImg2 : lbImg;
     var outgoing = frontImg;
@@ -796,6 +825,13 @@
     lbSub.textContent = p.sub || '';
     lbSub.style.display = p.sub ? '' : 'none';
     lbCount.textContent = (pos + 1) + ' / ' + seq.length;
+    var at = ++ambToken;
+    ambEl.style.opacity = '0';
+    setTimeout(function() {
+      if (at !== ambToken) return;
+      ambEl.style.backgroundImage = 'url("' + p.src + '")';
+      ambEl.style.opacity = '';
+    }, 200);
     resetZoom();
     if (p.video) {
       swapToken++;
@@ -820,10 +856,13 @@
     if (!lbPushed) { try { history.pushState({ jwLb: 1 }, '', '#' + slugOf(i)); } catch (e) {} lbPushed = true; }
     show(i);
     lb.classList.add('open');
+    showChrome();
     document.body.style.overflow = 'hidden';
   }
   function closeLb() {
     if (lbPushed) { lbPushed = false; try { history.back(); } catch (e) {} }
+    if (chromeTimer) clearTimeout(chromeTimer);
+    lb.classList.remove('chrome-hidden');
     lbVideo.pause();
     lb.classList.remove('open');
     document.body.style.overflow = '';
@@ -947,6 +986,18 @@
 <script>
   // Search + place filter chips.
   var figs = Array.prototype.slice.call(grid.children);
+  // Gallery fade-in: photos rise gently into view as you scroll to them.
+  document.documentElement.classList.add('jsfade');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '80px' });
+    figs.forEach(function(f) { io.observe(f); });
+  } else {
+    figs.forEach(function(f) { f.classList.add('in'); });
+  }
   // Lay the grid out in columns filled ACROSS: the first photos run along
   // the top row, not down the first column.
   var cols = [];
