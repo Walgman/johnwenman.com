@@ -1036,23 +1036,43 @@
   // stagger, so the effect is seen rather than over during the load.
   document.documentElement.classList.add('jsfade');
   function prepReveal(f) {
+    f._gen = (f._gen || 0) + 1;
+    f.style.willChange = '';
     f.dataset.rs = (0.54 + Math.random() * 0.14).toFixed(3);
     f.dataset.rdur = String(Math.round(500 + Math.random() * 500));
   }
   figs.forEach(prepReveal);
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function revealNow(f, delay) {
+  function revealNow(f, delay, gen) {
+    if (gen !== f._gen) return;
     if (reducedMotion || !f.animate) { f.classList.add('in'); return; }
     var rs = parseFloat(f.dataset.rs || '0.6');
     var dur = parseInt(f.dataset.rdur || '700', 10);
-    var anim = f.animate([
-      { opacity: 0, transform: 'scale(' + rs + ')', transformOrigin: '50% 0' },
-      { opacity: 1, transform: 'scale(1)', transformOrigin: '50% 0' }
-    ], { duration: dur, delay: delay, easing: 'ease-out', fill: 'backwards' });
-    var done = false;
-    var finish = function() { if (done) return; done = true; f.classList.add('in'); };
-    anim.onfinish = finish;
-    setTimeout(finish, delay + dur + 500);
+    f.style.transformOrigin = '50% 0';
+    f.style.willChange = 'transform, opacity';
+    var a = f.animate([
+      { opacity: 0.001, transform: 'scale(' + rs + ')' },
+      { opacity: 1, transform: 'scale(1)' }
+    ], { duration: dur, delay: delay, easing: 'ease-out', fill: 'both' });
+    a.pause();
+    a.onfinish = function() {
+      if (gen !== f._gen) return;
+      f.classList.add('in');
+      a.cancel();
+      f.style.willChange = '';
+    };
+    // Safety net: never leave a photo hidden if finish is missed.
+    setTimeout(function() {
+      if (gen === f._gen && !f.classList.contains('in')) { f.classList.add('in'); f.style.willChange = ''; }
+    }, delay + dur + 800);
+    // Start the clock only once the hidden first frame has painted —
+    // on the phone the animation could be half over before its first
+    // frame was ever shown (the jolt / already-there pair).
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        if (gen === f._gen) a.play();
+      });
+    });
   }
   // A photo only dissolves once its image has actually loaded and
   // decoded — otherwise its box expands empty and the picture pops in
@@ -1060,13 +1080,14 @@
   // during the opening cascade) was the visible victim. A 4-second
   // safety net means a slow image can never leave a photo hidden.
   function revealWhenReady(f, delay) {
+    var gen = f._gen;
     var img = f.querySelector('img');
-    if (!img) { revealNow(f, delay); return; }
+    if (!img) { revealNow(f, delay, gen); return; }
     var done = false;
     function go() {
       if (done) return; done = true;
-      if (img.decode) img.decode().then(function() { revealNow(f, delay); }, function() { revealNow(f, delay); });
-      else revealNow(f, delay);
+      if (img.decode) img.decode().then(function() { revealNow(f, delay, gen); }, function() { revealNow(f, delay, gen); });
+      else revealNow(f, delay, gen);
     }
     if (img.complete && img.naturalWidth > 0) go();
     else {
@@ -1085,7 +1106,7 @@
           revealWhenReady(en.target, Math.min(k++ * 100, 450));
         }
       });
-    }, { rootMargin: '80px' });
+    }, { rootMargin: '0px 0px -8% 0px' });
     // Start watching once the page has fully loaded, plus a beat, so
     // the first photos animate in front of the reader with the browser
     // idle — during the load itself the early reveals came out jolty.
@@ -1100,6 +1121,7 @@
   // is reset and freshly randomised, and the observer brings the newly
   // shown ones in again.
   function replayReveal() {
+    if (io) io.disconnect();
     figs.forEach(function(f) {
       if (f.getAnimations) f.getAnimations().forEach(function(a) { a.cancel(); });
       f.classList.remove('in');
@@ -1118,10 +1140,19 @@
   // the top row, not down the first column.
   var cols = [];
   var colCount = 0;
+  var lastLayoutKey = '';
   function layoutGrid() {
     var w = grid.clientWidth;
     if (!w) return;
     var n = Math.max(1, Math.min(2, Math.floor((w + 16) / 496)));
+    // iPhone Safari fires resize whenever its toolbar collapses, and
+    // this runs on resize: re-dealing every figure on every call
+    // moved photos mid-reveal and jolted them. Only re-lay out when
+    // the column count or the set of visible photos has changed.
+    var key = n + '|';
+    for (var vi = 0; vi < figs.length; vi++) key += (figs[vi].style.display === 'none' ? '0' : '1');
+    if (key === lastLayoutKey) return;
+    lastLayoutKey = key;
     if (n !== colCount) {
       figs.forEach(function(f) { grid.appendChild(f); });
       cols.forEach(function(d) { if (d.parentNode === grid) grid.removeChild(d); });
