@@ -788,6 +788,7 @@
   function setPhotoDirect(p, fade) {
     swapToken++;
     sliding = false;
+    if (track.getAnimations) track.getAnimations().forEach(function(a) { a.cancel(); });
     track.classList.remove('anim');
     track.style.transform = '';
     track.style.display = '';
@@ -815,13 +816,14 @@
     img.alt = p.alt;
     img.src = p.src;
     cell.appendChild(img);
+    var anim = null;
     var finish = function() {
       if (token !== swapToken) return;
       swapToken++;
-      track.classList.remove('anim');
-      track.style.transform = '';
       if (dir >= 0) track.removeChild(track.firstChild);
       else track.removeChild(track.lastChild);
+      track.style.transform = '';
+      if (anim) anim.cancel();
       img.id = 'lb-img';
       lbImg = img;
       zoomEl = lbImg;
@@ -831,30 +833,27 @@
     var go = function() {
       if (went || token !== swapToken) return;
       went = true;
-      // Arm the transition, flush styles, and only then move the track in
-      // a fresh frame — WebKit skips the animation if the class and the
-      // transform land in the same style update (why v2 looked like a cut).
-      track.classList.add('anim');
-      void track.offsetWidth;
+      if (!track.animate) { finish(); return; }
+      // Both ends of the slide are stated outright, so iPhone Safari does
+      // not have to remember a start position it may never have painted.
+      anim = track.animate([
+        { transform: 'translateX(' + (dir >= 0 ? '0%' : '-100%') + ')' },
+        { transform: 'translateX(' + (dir >= 0 ? '-100%' : '0%') + ')' }
+      ], { duration: 450, easing: 'cubic-bezier(0.32, 0.72, 0.24, 1)', fill: 'both' });
+      anim.pause();
+      anim.onfinish = finish;
+      // Hold on the first frame until it has been painted, then run.
       requestAnimationFrame(function() {
-        if (token !== swapToken) return;
-        track.style.transform = dir >= 0 ? 'translateX(-100%)' : 'translateX(0%)';
-        track.addEventListener('transitionend', function h(e) {
-          if (e.propertyName !== 'transform') return;
-          track.removeEventListener('transitionend', h);
-          finish();
+        requestAnimationFrame(function() {
+          if (token !== swapToken) return;
+          anim.play();
+          setTimeout(finish, 650);
         });
-        setTimeout(finish, 650);
       });
     };
     if (dir >= 0) track.appendChild(cell);
     else {
       track.insertBefore(cell, track.firstChild);
-      // Park the track on the current photo straight away, before the
-      // decode wait: no transition is armed yet, so this is instant.
-      // Without it the incoming photo sat in plain view until the decode
-      // finished and then jumped — Previous looked like a cut, not a
-      // slide (the slide only worked one way).
       track.style.transform = 'translateX(-100%)';
     }
     if (img.decode) { img.decode().then(go, go); setTimeout(go, 500); }
@@ -875,6 +874,7 @@
     if (p.video) {
       swapToken++;
       sliding = false;
+      if (track.getAnimations) track.getAnimations().forEach(function(a) { a.cancel(); });
       track.classList.remove('anim');
       track.style.transform = '';
       track.style.display = 'none';
