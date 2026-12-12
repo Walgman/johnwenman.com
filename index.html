@@ -1482,8 +1482,11 @@
 
   navImages.addEventListener('click', function(e) {
     e.preventDefault();
-    if (mapEntryActive || videosEntryActive) { try { history.back(); } catch (e) { showMap(false); showVideos(false); } }
-    else { showMap(false); showVideos(false); }
+    // Show the photos directly. Relying on history.back() could land on an
+    // older Videos or Map entry and leave the visitor stuck there.
+    showMap(false); showVideos(false);
+    mapEntryActive = false; videosEntryActive = false;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
   });
 
   // Videos view: YouTube embeds, posters hosted on the site.
