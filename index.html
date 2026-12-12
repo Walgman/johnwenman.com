@@ -112,7 +112,6 @@
   @keyframes lbIn { from { opacity: 0; } to { opacity: 1; } }
   #lightbox .stage { position: relative; }
   #lightbox .stage img, #lightbox .stage video { transition: opacity 0.38s ease; }
-  #lightbox .stage.sliding img, #lightbox .stage.sliding video { transition: transform 0.45s cubic-bezier(0.32, 0.72, 0.24, 1); }
   #lb-img2 { position: absolute; top: 0; bottom: 0; left: clamp(12px, 4vw, 64px); right: clamp(12px, 4vw, 64px); margin: auto; }
   #lightbox .bar, #lightbox .cap, #lightbox .nav { transition: opacity 0.35s ease; }
   #lightbox.chrome-hidden .bar, #lightbox.chrome-hidden .cap, #lightbox.chrome-hidden .nav { opacity: 0; pointer-events: none; }
@@ -766,7 +765,7 @@
   // proven flex sizing fits it to the screen); lbImg2 is an absolutely
   // positioned overlay that fades the new photo in over the base, then
   // hands the photo down to the base layer and steps aside.
-  var swapToken = 0, showingVideo = false, lbImg2Photo = null;
+  var swapToken = 0;
   // Auto-hiding viewer chrome.
   var chromeTimer = null;
   function showChrome() {
