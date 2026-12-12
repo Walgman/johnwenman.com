@@ -1052,6 +1052,7 @@
     f.style.willChange = 'transform, opacity';
     var a = f.animate([
       { opacity: 0.001, transform: 'scale(' + rs + ')' },
+      { opacity: 0.35, offset: 0.6 },
       { opacity: 1, transform: 'scale(1)' }
     ], { duration: dur, delay: delay, easing: 'ease-out', fill: 'both' });
     a.pause();
