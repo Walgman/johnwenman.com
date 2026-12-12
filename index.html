@@ -1039,7 +1039,7 @@
     f._gen = (f._gen || 0) + 1;
     f.style.willChange = '';
     f.dataset.rs = (0.54 + Math.random() * 0.14).toFixed(3);
-    f.dataset.rdur = String(Math.round(500 + Math.random() * 500));
+    f.dataset.rdur = String(Math.round(600 + Math.random() * 500));
   }
   figs.forEach(prepReveal);
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1052,7 +1052,7 @@
     f.style.willChange = 'transform, opacity';
     var a = f.animate([
       { opacity: 0.001, transform: 'scale(' + rs + ')' },
-      { opacity: 0.35, offset: 0.6 },
+      { opacity: 0.55, offset: 0.5 },
       { opacity: 1, transform: 'scale(1)' }
     ], { duration: dur, delay: delay, easing: 'ease-out', fill: 'both' });
     a.pause();
