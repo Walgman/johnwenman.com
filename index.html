@@ -828,11 +828,6 @@
     var go = function() {
       if (went || token !== swapToken) return;
       went = true;
-      if (dir < 0) {
-        // Incoming cell sits before the current one: park the track on it
-        // with no animation, then slide back to rest.
-        track.style.transform = 'translateX(-100%)';
-      }
       // Arm the transition, flush styles, and only then move the track in
       // a fresh frame — WebKit skips the animation if the class and the
       // transform land in the same style update (why v2 looked like a cut).
@@ -849,7 +844,16 @@
         setTimeout(finish, 650);
       });
     };
-    if (dir >= 0) track.appendChild(cell); else track.insertBefore(cell, track.firstChild);
+    if (dir >= 0) track.appendChild(cell);
+    else {
+      track.insertBefore(cell, track.firstChild);
+      // Park the track on the current photo straight away, before the
+      // decode wait: no transition is armed yet, so this is instant.
+      // Without it the incoming photo sat in plain view until the decode
+      // finished and then jumped — Previous looked like a cut, not a
+      // slide (the slide only worked one way).
+      track.style.transform = 'translateX(-100%)';
+    }
     if (img.decode) { img.decode().then(go, go); setTimeout(go, 500); }
     else { img.onload = go; img.onerror = go; setTimeout(go, 500); }
   }
@@ -1082,8 +1086,8 @@
     // the first photos animate in front of the reader with the browser
     // idle — during the load itself the early reveals came out jolty.
     var startObs = function() { figs.forEach(function(f) { io.observe(f); }); };
-    if (document.readyState === 'complete') setTimeout(startObs, 300);
-    else window.addEventListener('load', function() { setTimeout(startObs, 300); });
+    if (document.readyState === 'complete') setTimeout(startObs, 900);
+    else window.addEventListener('load', function() { setTimeout(startObs, 900); });
   } else {
     figs.forEach(function(f) { f.classList.add('in'); });
   }
