@@ -313,6 +313,13 @@
   /* Space below the tabs on the Videos and Map views */
   #videoswrap, #mapwrap { padding-top: 16px; }
 </style>
+<style>
+  /* Soft fade when switching between Images, Videos and Map.
+     Replays each time a view goes from hidden to shown. */
+  @keyframes viewIn { from { opacity: 0; } to { opacity: 1; } }
+  #toolbar, #photos, #videoswrap, #mapwrap { animation: viewIn 0.2s ease-out; }
+  @media (prefers-reduced-motion: reduce) { #toolbar, #photos, #videoswrap, #mapwrap { animation: none; } }
+</style>
 </head>
 <body>
 <header>
