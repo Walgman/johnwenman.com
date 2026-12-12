@@ -320,6 +320,12 @@
   #toolbar, #photos, #videoswrap, #mapwrap { animation: viewIn 0.4s ease-out; }
   @media (prefers-reduced-motion: reduce) { #toolbar, #photos, #videoswrap, #mapwrap { animation: none; } }
 </style>
+<style>
+  /* Videos arrive like the photos, so no extra tab fade on this view */
+  #videoswrap { animation: none; }
+  html.jsfade #videos figure { opacity: 0; }
+  html.jsfade #videos figure.in { opacity: 1; }
+</style>
 </head>
 <body>
 <header>
@@ -1626,6 +1632,65 @@
     m.addEventListener('click', function () { c.scrollBy({ left: c.clientWidth * 0.7, behavior: 'smooth' }); });
     c.addEventListener('scroll', check, { passive: true });
     new ResizeObserver(check).observe(c);
+    check();
+  })();
+</script>
+<script>
+  // Video thumbnails pop in the same way as the photos.
+  (function () {
+    var wrap = document.getElementById('videoswrap');
+    var figs = Array.prototype.slice.call(document.querySelectorAll('#videos figure'));
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var gen = 0, io = null, shown = false;
+    function reveal(f, delay, g) {
+      if (g !== gen) return;
+      if (still || !f.animate) { f.classList.add('in'); return; }
+      var dur = Math.round(750 + Math.random() * 550);
+      f.style.transformOrigin = '50% 0';
+      var a = f.animate([
+        { opacity: 0.001, transform: 'scale(' + (0.62 + Math.random() * 0.10).toFixed(3) + ')' },
+        { opacity: 0.42, offset: 0.5 },
+        { opacity: 1, transform: 'scale(1)' }
+      ], { duration: dur, delay: delay, easing: 'cubic-bezier(0.25, 0.6, 0.3, 1)', fill: 'both' });
+      a.pause();
+      function done() { if (g !== gen) return; f.classList.add('in'); a.cancel(); }
+      a.onfinish = done;
+      setTimeout(done, delay + dur + 800);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { if (g === gen) a.play(); }); });
+    }
+    function whenReady(f, delay) {
+      var g = gen, img = f.querySelector('img'), went = false;
+      function go() {
+        if (went) return; went = true;
+        var run = function () { reveal(f, delay, g); };
+        if (img.decode) img.decode().then(run, run); else run();
+      }
+      if (img.complete && img.naturalWidth > 0) go();
+      else { img.addEventListener('load', go); img.addEventListener('error', go); setTimeout(go, 4000); }
+    }
+    function replay() {
+      gen++;
+      if (io) io.disconnect();
+      figs.forEach(function (f) {
+        if (f.getAnimations) f.getAnimations().forEach(function (a) { a.cancel(); });
+        f.classList.remove('in');
+      });
+      if (!('IntersectionObserver' in window)) { figs.forEach(function (f) { f.classList.add('in'); }); return; }
+      io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          io.unobserve(en.target);
+          whenReady(en.target, Math.round(Math.random() < 0.35 ? 0 : 80 + Math.random() * 370));
+        });
+      });
+      figs.forEach(function (f) { io.observe(f); });
+    }
+    function check() {
+      var now = !wrap.hidden;
+      if (now && !shown) replay();
+      shown = now;
+    }
+    new MutationObserver(check).observe(wrap, { attributes: true, attributeFilter: ['hidden'] });
     check();
   })();
 </script>
