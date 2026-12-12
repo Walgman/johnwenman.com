@@ -830,16 +830,22 @@
         // Incoming cell sits before the current one: park the track on it
         // with no animation, then slide back to rest.
         track.style.transform = 'translateX(-100%)';
-        void track.offsetWidth;
       }
+      // Arm the transition, flush styles, and only then move the track in
+      // a fresh frame — WebKit skips the animation if the class and the
+      // transform land in the same style update (why v2 looked like a cut).
       track.classList.add('anim');
-      track.style.transform = dir >= 0 ? 'translateX(-100%)' : 'translateX(0%)';
-      track.addEventListener('transitionend', function h(e) {
-        if (e.propertyName !== 'transform') return;
-        track.removeEventListener('transitionend', h);
-        finish();
+      void track.offsetWidth;
+      requestAnimationFrame(function() {
+        if (token !== swapToken) return;
+        track.style.transform = dir >= 0 ? 'translateX(-100%)' : 'translateX(0%)';
+        track.addEventListener('transitionend', function h(e) {
+          if (e.propertyName !== 'transform') return;
+          track.removeEventListener('transitionend', h);
+          finish();
+        });
+        setTimeout(finish, 650);
       });
-      setTimeout(finish, 650);
     };
     if (dir >= 0) track.appendChild(cell); else track.insertBefore(cell, track.firstChild);
     if (img.decode) { img.decode().then(go, go); setTimeout(go, 500); }
