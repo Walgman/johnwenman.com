@@ -110,8 +110,8 @@
   }
   .lightbox.open { animation: lbIn 0.3s ease; }
   @keyframes lbIn { from { opacity: 0; } to { opacity: 1; } }
-  .lightbox .stage img, .lightbox .stage video { transition: opacity 0.32s ease; }
-  .lightbox .stage.fading img, .lightbox .stage.fading video { opacity: 0; }
+  #lightbox .stage { display: grid; place-items: center; }
+  #lightbox .stage img, #lightbox .stage video { grid-area: 1 / 1; transition: opacity 0.38s ease; }
   .grid figure { position: relative; }
 
   /* Videos view */
@@ -263,7 +263,7 @@
     <span class="count" id="lb-count"></span>
     <span class="actions"><button type="button" id="lb-map">View on map</button><button type="button" id="lb-share">Share</button><button type="button" id="lb-close" aria-label="Close">Close &times;</button></span>
   </div>
-  <div class="stage"><img id="lb-img" src="" alt=""><video id="lb-video" src="" loop muted playsinline controls style="display:none"></video></div>
+  <div class="stage"><img id="lb-img" src="" alt=""><img id="lb-img2" alt="" style="display:none"><video id="lb-video" src="" loop muted playsinline controls style="display:none"></video></div>
   <div class="cap"><h2 id="lb-title"></h2><p id="lb-sub"></p></div>
   <button type="button" class="nav prev" id="lb-prev" aria-label="Previous photo">&#8249;</button>
   <button type="button" class="nav next" id="lb-next" aria-label="Next photo">&#8250;</button>
@@ -732,6 +732,7 @@
   // Lightbox.
   var lb = document.getElementById('lightbox'),
       lbImg = document.getElementById('lb-img'),
+      lbImg2 = document.getElementById('lb-img2'),
       lbVideo = document.getElementById('lb-video'),
       lbTitle = document.getElementById('lb-title'),
       lbSub = document.getElementById('lb-sub'),
@@ -751,42 +752,69 @@
     show(seq[(pos + d + seq.length) % seq.length]);
   }
 
+  // Two stacked image layers let photos crossfade properly: the new photo
+  // fades in over the old one (no black gap, no half-faded swap).
+  var frontImg = lbImg, swapToken = 0;
+  function crossfadeTo(p) {
+    var incoming = (frontImg === lbImg) ? lbImg2 : lbImg;
+    var outgoing = frontImg;
+    var token = ++swapToken;
+    var went = false;
+    incoming.style.transform = '';
+    incoming.alt = p.alt;
+    incoming.src = p.src;
+    incoming.style.display = '';
+    incoming.style.opacity = '0';
+    zoomEl = incoming;
+    var go = function() {
+      if (went || token !== swapToken) return;
+      went = true;
+      requestAnimationFrame(function() {
+        if (token !== swapToken) return;
+        incoming.style.opacity = '1';
+        outgoing.style.opacity = '0';
+        setTimeout(function() {
+          if (token !== swapToken) return;
+          outgoing.style.display = 'none';
+          outgoing.style.opacity = '';
+          frontImg = incoming;
+        }, 420);
+      });
+    };
+    if (incoming.decode) incoming.decode().then(go, go);
+    else { incoming.onload = go; incoming.onerror = go; }
+    setTimeout(go, 600);
+  }
+
   function show(i) {
     var seq = navSeq();
     var pos = seq.indexOf(i);
     if (pos === -1) { seq = allSeq(); pos = seq.indexOf(i); }
     current = i;
     var p = PHOTOS[current];
-    // Flow between images, Apple-style: fade the old one out, swap, fade in.
-    stage.classList.add('fading');
-    setTimeout(function() {
+    lbTitle.textContent = p.title;
+    lbSub.textContent = p.sub || '';
+    lbSub.style.display = p.sub ? '' : 'none';
+    lbCount.textContent = (pos + 1) + ' / ' + seq.length;
+    resetZoom();
+    if (p.video) {
+      swapToken++;
+      lbImg.style.display = 'none'; lbImg.style.opacity = '';
+      lbImg2.style.display = 'none'; lbImg2.style.opacity = '';
       lbVideo.pause();
-      if (p.video) {
-        lbVideo.src = p.video;
-        lbVideo.style.display = '';
-        lbImg.style.display = 'none';
-        lbVideo.play();
-      } else {
-        lbVideo.removeAttribute('src');
-        lbVideo.style.display = 'none';
-        lbImg.style.display = '';
-        lbImg.src = p.src; lbImg.alt = p.alt;
-      }
-      zoomEl = p.video ? lbVideo : lbImg;
-      resetZoom();
-      lbTitle.textContent = p.title;
-      lbSub.textContent = p.sub || '';
-      lbSub.style.display = p.sub ? '' : 'none';
-      lbCount.textContent = (pos + 1) + ' / ' + seq.length;
-      var done = function() { stage.classList.remove('fading'); };
-      if (p.video) setTimeout(done, 60);
-      else {
-        var pre = new Image();
-        pre.onload = done; pre.onerror = done;
-        pre.src = p.src;
-        setTimeout(done, 700);
-      }
-    }, 160);
+      lbVideo.src = p.video;
+      lbVideo.style.display = '';
+      lbVideo.style.opacity = '0';
+      zoomEl = lbVideo;
+      lbVideo.play();
+      requestAnimationFrame(function() { lbVideo.style.opacity = '1'; });
+    } else {
+      lbVideo.pause();
+      lbVideo.removeAttribute('src');
+      lbVideo.style.display = 'none';
+      lbVideo.style.opacity = '';
+      crossfadeTo(p);
+    }
   }
   function openLb(i) {
     if (!lbPushed) { try { history.pushState({ jwLb: 1 }, '', '#' + slugOf(i)); } catch (e) {} lbPushed = true; }
@@ -849,7 +877,7 @@
   }
   function resetZoom() {
     zScale = 1; zX = 0; zY = 0;
-    lbImg.style.transform = ''; lbVideo.style.transform = '';
+    lbImg.style.transform = ''; lbImg2.style.transform = ''; lbVideo.style.transform = '';
     pointers.clear(); pinchDist = 0; swipeStart = null;
   }
   stage.addEventListener('pointerdown', function(e) {
