@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Images — John Wenman</title>
 <meta name="description" content="Images from everyday life, taken on my iPhone.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -18,7 +15,7 @@
   body {
     background: #FAF9F7;
     color: #1A1A18;
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   a { color: inherit; text-decoration: none; }
@@ -60,7 +57,7 @@
   .about { padding: clamp(64px, 10vw, 128px) clamp(20px, 5vw, 72px) clamp(40px, 6vw, 72px); }
   .about .inner { border-top: 1px solid #D9D8D4; padding-top: clamp(40px, 6vw, 80px); max-width: 720px; }
   .about h2 {
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
     color: #6B6B67; font-weight: 500; margin-bottom: 20px;
   }
@@ -68,7 +65,7 @@
   footer {
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px;
     padding: 24px clamp(20px, 5vw, 72px) 40px;
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 12px; letter-spacing: 0.12em; color: #6B6B67;
   }
   footer a { color: #1A1A18; }
@@ -86,7 +83,7 @@
     padding: 16px clamp(16px, 4vw, 40px);
     font-size: 14px; flex: none;
   }
-  .lightbox .bar .count { color: rgba(255,255,255,0.7); font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; letter-spacing: 0.08em; }
+  .lightbox .bar .count { color: rgba(255,255,255,0.7); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; letter-spacing: 0.08em; }
   .lightbox .bar button {
     appearance: none; background: none; border: 0; color: #fff;
     font-size: 15px; cursor: pointer; padding: 8px 4px; opacity: 0.9;
@@ -153,7 +150,7 @@
   }
   .videogrid figcaption { padding-top: 10px; display: flex; flex-direction: column; gap: 2px; }
   .videogrid .vt { font-size: 16px; font-weight: 500; color: #1A1A18; }
-  .videogrid .vs { font-size: 13px; color: #6B6B67; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: 0.02em; }
+  .videogrid .vs { font-size: 13px; color: #6B6B67; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: 0.02em; }
   .videoframe { width: min(1100px, 100%); aspect-ratio: 16 / 9; background: #000; box-shadow: 0 24px 80px rgba(0,0,0,0.5); }
   .videoframe iframe { width: 100%; height: 100%; border: 0; display: block; }
   .lightbox .cap {
@@ -258,6 +255,26 @@
   #map { background: #141414; }
   .maptools button { background: #F5F4F0; color: #000; border-color: #F5F4F0; }
   #toTop { background: #1C1C1C; color: #F5F4F0; border-color: #2E2E2E; }
+</style>
+<style>
+  /* Typography tidy-up, Dec 2026 */
+  header { display: block; padding-top: 16px; padding-bottom: 0; }
+  header .name { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+  header .tagline { font-size: 14px; line-height: 1.4; margin-top: 6px; color: #8E8E93; }
+  header > div { padding: 0; }
+  header nav { gap: 0 24px; margin-top: 20px; font-size: 18px; }
+  header nav a, header nav a.on { font-weight: 500; padding: 4px 0 6px; border-bottom: 1.5px solid transparent; }
+  header nav a { color: #8E8E93; }
+  header nav a.on { border-bottom-color: currentColor; }
+  .toolbar { padding-top: 14px; }
+  .toolbar input[type="search"] { font-size: 16px; height: 40px; padding-top: 0; padding-bottom: 0; }
+  .chips { margin-top: 12px; }
+  .chips button { font-size: 15.5px; font-weight: 500; height: 38px; padding: 0 17px; }
+  .resultline, .videogrid .vs, .lightbox .bar .count { letter-spacing: 0; }
+  .about h2, footer { letter-spacing: 0.04em; }
+  .about p { font-weight: 400; font-size: clamp(18px, 2.2vw, 24px); }
+  .lightbox .cap h2 { font-size: clamp(18px, 2.4vw, 24px); }
+  .leaflet-container, .lightbox button { font-family: inherit; }
 </style>
 </head>
 <body>
