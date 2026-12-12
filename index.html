@@ -124,6 +124,8 @@
     #lightbox .stage img, #lightbox .stage video, #lightbox .bar, #lightbox .cap, #lightbox .nav, html.jsfade .grid figure { transition: none; }
   }
   .grid figure { position: relative; }
+  /* Upright photos sit narrower on the phone, so they don't swamp the screen. */
+  @media (max-width: 600px) { .grid figure.tall { width: 74%; margin-left: auto; margin-right: auto; } }
 
   /* Videos view */
   .videogrid {
@@ -722,6 +724,7 @@
   var grid = document.getElementById('photos');
   PHOTOS.forEach(function(p, i) {
     var fig = document.createElement('figure');
+    if (p.h > p.w) fig.className = 'tall';
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.setAttribute('aria-label', 'View ' + p.title + ' full size');
