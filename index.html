@@ -1257,6 +1257,10 @@
     applyFilter();
     if (!searchBox.value.trim()) replayReveal();
   });
+  // Run the filter once at startup: the default view is Favourites,
+  // and without this every photo showed until the first tap or search
+  // (the old 'All' default never needed it).
+  applyFilter();
 
   // Images / Map view toggle.
   var mapWrap = document.getElementById('mapwrap');
