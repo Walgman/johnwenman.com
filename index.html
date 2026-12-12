@@ -304,6 +304,11 @@
   #chips-more { position: absolute; right: -6px; top: 0; width: 30px; height: 30px; border: 0; background: none; color: #F5F4F0; font: 24px/26px -apple-system, sans-serif; text-align: right; padding-right: 6px; cursor: pointer; }
   #chips-more[hidden] { display: none; }
 </style>
+<style>
+  /* Swipe fix: full-width track, margin around each photo instead */
+  #lb-track { left: 0; right: 0; }
+  #lb-track .cell { padding: 0 clamp(12px, 4vw, 64px); }
+</style>
 </head>
 <body>
 <header>
