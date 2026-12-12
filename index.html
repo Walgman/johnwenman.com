@@ -1035,15 +1035,39 @@
     f.style.transitionDelay = '';
   }
   figs.forEach(prepReveal);
+  function revealNow(f, delay) {
+    f.style.transitionDelay = delay + 'ms';
+    f.classList.add('in');
+  }
+  // A photo only dissolves once its image has actually loaded and
+  // decoded — otherwise its box expands empty and the picture pops in
+  // late. The second photo in the gallery (a big file, still loading
+  // during the opening cascade) was the visible victim. A 4-second
+  // safety net means a slow image can never leave a photo hidden.
+  function revealWhenReady(f, delay) {
+    var img = f.querySelector('img');
+    if (!img) { revealNow(f, delay); return; }
+    var done = false;
+    function go() {
+      if (done) return; done = true;
+      if (img.decode) img.decode().then(function() { revealNow(f, delay); }, function() { revealNow(f, delay); });
+      else revealNow(f, delay);
+    }
+    if (img.complete && img.naturalWidth > 0) go();
+    else {
+      img.addEventListener('load', go);
+      img.addEventListener('error', go);
+      setTimeout(go, 4000);
+    }
+  }
   var io = null;
   if ('IntersectionObserver' in window) {
     io = new IntersectionObserver(function(entries) {
       var k = 0;
       entries.forEach(function(en) {
         if (en.isIntersecting) {
-          en.target.style.transitionDelay = Math.min(k++ * 120, 600) + 'ms';
-          en.target.classList.add('in');
           io.unobserve(en.target);
+          revealWhenReady(en.target, Math.min(k++ * 120, 600));
         }
       });
     }, { rootMargin: '80px' });
