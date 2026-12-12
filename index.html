@@ -323,6 +323,9 @@
   html.jsfade #videos figure { opacity: 0; }
   html.jsfade #videos figure.in { opacity: 1; }
 </style>
+<style>
+  #lightbox.page-zoomed .stage { touch-action: auto; }
+</style>
 </head>
 <body>
 <header>
@@ -1167,6 +1170,7 @@
   }
   stage.addEventListener('pointerdown', function(e) {
     if (e.target === lbVideo) return; // leave the video's own controls alone
+    if (pageZoomed()) return; // leave fingers to Safari until zoomed back out
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { stage.setPointerCapture(e.pointerId); } catch (err) {}
     if (pointers.size === 1) { swipeStart = { x: e.clientX, y: e.clientY }; gesturePinched = false; }
@@ -1224,7 +1228,13 @@
     setScale(zScale * (e.deltaY < 0 ? 1.12 : 0.89));
   }, { passive: false });
   // Stop iOS Safari page-zooming the viewer behind the pinch.
-  lb.addEventListener('gesturestart', function(e) { e.preventDefault(); });
+  // But if the whole page is already zoomed in, let the pinch through so
+  // the visitor can always get back out.
+  function pageZoomed() { return !!window.visualViewport && window.visualViewport.scale > 1.01; }
+  lb.addEventListener('gesturestart', function(e) { if (!pageZoomed()) e.preventDefault(); });
+  function syncPageZoom() { lb.classList.toggle('page-zoomed', pageZoomed()); }
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', syncPageZoom);
+  lb.addEventListener('pointerdown', syncPageZoom, true);
 </script>
 
 <script>
