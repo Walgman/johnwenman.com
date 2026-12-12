@@ -37,10 +37,10 @@
   /* Masonry grid */
   .grid {
     padding: 0 clamp(20px, 5vw, 72px);
-    display: flex; gap: 16px; align-items: flex-start;
+    display: flex; gap: 24px; align-items: flex-start;
   }
   .grid .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
-  .grid figure { margin: 0 0 48px; width: 100%; max-width: 660px; }
+  .grid figure { margin: 0 0 64px; width: 100%; max-width: 660px; }
   .grid button {
     appearance: none; display: block; width: 100%; padding: 0; margin: 0;
     border: 0; background: none; cursor: zoom-in; text-align: left;
@@ -117,7 +117,7 @@
   #lb-track .cell { flex: 0 0 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
   #lightbox .bar, #lightbox .cap, #lightbox .nav { transition: opacity 0.35s ease; }
   #lightbox.chrome-hidden .bar, #lightbox.chrome-hidden .cap, #lightbox.chrome-hidden .nav { opacity: 0; pointer-events: none; }
-  html.jsfade .grid figure { opacity: 0; transform: scale(0.6); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
+  html.jsfade .grid figure { opacity: 0; transform: scale(var(--rs, 0.6)); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
   html.jsfade .grid figure.in { opacity: 1; transform: scale(1); }
   @media (prefers-reduced-motion: reduce) {
     .lightbox.open { animation: none; }
@@ -1023,15 +1023,30 @@
 <script>
   // Search + place filter chips.
   var figs = Array.prototype.slice.call(grid.children);
-  // Gallery fade-in: photos rise gently into view as you scroll to them.
+  // Gallery reveal: photos dissolve in, expanding from ~60%, the first
+  // screenful included. Like Versace's galleries, each photo's reveal is
+  // slightly different — a random start size (the --rs variable) and a
+  // random duration — and photos revealed together cascade with a small
+  // stagger, so the effect is seen rather than over during the load.
   document.documentElement.classList.add('jsfade');
+  figs.forEach(function(f) {
+    f.style.setProperty('--rs', (0.54 + Math.random() * 0.14).toFixed(3));
+    f.style.transitionDuration = (0.5 + Math.random() * 0.5).toFixed(2) + 's';
+  });
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function(entries) {
+      var k = 0;
       entries.forEach(function(en) {
-        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        if (en.isIntersecting) {
+          en.target.style.transitionDelay = Math.min(k++ * 120, 600) + 'ms';
+          en.target.classList.add('in');
+          io.unobserve(en.target);
+        }
       });
     }, { rootMargin: '80px' });
-    figs.forEach(function(f) { io.observe(f); });
+    // Start watching a beat after the page settles, so the first photos
+    // animate in front of the reader instead of during the load.
+    setTimeout(function() { figs.forEach(function(f) { io.observe(f); }); }, 250);
   } else {
     figs.forEach(function(f) { f.classList.add('in'); });
   }
