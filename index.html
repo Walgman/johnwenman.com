@@ -15,9 +15,6 @@
 <meta name="description" content="Images from everyday life, taken on my iPhone.">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -816,6 +813,13 @@
 
   // Build the masonry grid.
   var grid = document.getElementById('photos');
+  var clipWatch = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries) {
+    entries.forEach(function(en) {
+      var v = en.target;
+      if (en.isIntersecting) { var pr = v.play(); if (pr) pr.catch(function() {}); }
+      else v.pause();
+    });
+  }, { rootMargin: '200px 0px' }) : null;
   PHOTOS.forEach(function(p, i) {
     var fig = document.createElement('figure');
     if (p.h > p.w) fig.className = 'tall';
@@ -826,10 +830,11 @@
     var img = document.createElement('img');
     if (p.video) {
       var vid = document.createElement('video');
-      vid.src = p.video; vid.poster = p.src; vid.autoplay = true; vid.muted = true; vid.loop = true; vid.playsInline = true;
+      vid.src = p.video; vid.poster = p.src; vid.preload = 'none'; vid.muted = true; vid.loop = true; vid.playsInline = true;
       if (p.w) { vid.width = p.w; vid.height = p.h; }
       vid.setAttribute('aria-label', p.alt);
       btn.appendChild(vid);
+      if (clipWatch) clipWatch.observe(vid); else vid.autoplay = true;
     } else {
       img.src = p.src; img.alt = p.alt; img.loading = 'lazy'; img.decoding = 'async';
       if (p.w) { img.width = p.w; img.height = p.h; }
@@ -1121,8 +1126,6 @@
   lb.addEventListener('gesturestart', function(e) { e.preventDefault(); });
 </script>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
   // Search + place filter chips.
   var figs = Array.prototype.slice.call(grid.children);
@@ -1208,12 +1211,16 @@
         }
       });
     }, { rootMargin: '0px 0px -8% 0px' });
-    // Start watching once the page has fully loaded, plus a beat, so
-    // the first photos animate in front of the reader with the browser
-    // idle — during the load itself the early reveals came out jolty.
-    var startObs = function() { figs.forEach(function(f) { io.observe(f); }); };
-    if (document.readyState === 'complete') setTimeout(startObs, 900);
-    else window.addEventListener('load', function() { setTimeout(startObs, 900); });
+    // Start straight away; each photo still waits for its own image.
+    var startObs = function() {
+      var first = 0;
+      figs.forEach(function(f) {
+        var im = f.querySelector('img');
+        if (im && first < 4 && f.style.display !== 'none') { im.loading = 'eager'; first++; }
+        io.observe(f);
+      });
+    };
+    setTimeout(startObs, 100);
   } else {
     figs.forEach(function(f) { f.classList.add('in'); });
   }
@@ -1337,6 +1344,34 @@
   var map = null;
   var markers = {};
   var clusterGroup = null;
+  // Map software is fetched the first time the map is opened.
+  var mapLibs = null;
+  function loadMapLibs() {
+    if (mapLibs) return mapLibs;
+    var base = 'https://unpkg.com/', first = document.querySelector('style');
+    ['leaflet@1.9.4/dist/leaflet.css', 'leaflet.markercluster@1.5.3/dist/MarkerCluster.css',
+     'leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css'].forEach(function(u) {
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + u;
+      first.parentNode.insertBefore(l, first);
+    });
+    function script(u) {
+      return new Promise(function(ok, fail) {
+        var el = document.createElement('script'); el.src = base + u; el.onload = ok; el.onerror = fail;
+        document.body.appendChild(el);
+      });
+    }
+    mapLibs = script('leaflet@1.9.4/dist/leaflet.js').then(function() {
+      return script('leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js');
+    });
+    mapLibs.catch(function() { mapLibs = null; });
+    return mapLibs;
+  }
+  function openMap() {
+    return loadMapLibs().then(function() {
+      if (mapWrap.hidden) return;
+      initMap(); map.invalidateSize();
+    });
+  }
   function initMap() {
     if (map) return;
     map = L.map('map');
@@ -1365,10 +1400,12 @@
     var p = PHOTOS[i];
     if (typeof p.lat !== 'number') return;
     showMap(true);
-    setTimeout(function() {
-      var m = markers[i];
-      if (m && clusterGroup) clusterGroup.zoomToShowLayer(m, function() { m.openPopup(); });
-    }, 120);
+    openMap().then(function() {
+      setTimeout(function() {
+        var m = markers[i];
+        if (m && clusterGroup) clusterGroup.zoomToShowLayer(m, function() { m.openPopup(); });
+      }, 120);
+    }).catch(function() {});
   }
   document.addEventListener('click', function(e) {
     var t = e.target;
@@ -1385,7 +1422,7 @@
     if (videosEntryActive) videosEntryActive = false;
     navImages.className = on ? '' : 'on';
     navMap.className = on ? 'on' : '';
-    if (on) { initMap(); setTimeout(function() { map.invalidateSize(); }, 60); }
+    if (on) openMap().catch(function() {});
     // The Map view gets its own history entry, so Back returns to the
     // gallery instead of leaving the site.
     if (!viaPop && on && !mapEntryActive) {
@@ -1487,6 +1524,7 @@
   }
   tourBtn.addEventListener('click', function() {
     if (tourRunning) { stopTour(); return; }
+    if (!map) return;
     tourPos = 0;
     tourRunning = true;
     tourBtn.textContent = 'Stop the tour';
