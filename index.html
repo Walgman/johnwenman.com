@@ -1203,7 +1203,7 @@
     try { history.replaceState(null, '', '#' + slugOf(current)); } catch (e) {}
   }
   var _show = show;
-  show = function(i) { _show(i); syncLbButtons(); };
+  show = function(i, dir) { _show(i, dir); syncLbButtons(); };
   lbMapBtn.addEventListener('click', function() {
     var i = current;
     // Close the viewer without a history step, then turn the viewer's
@@ -1235,7 +1235,16 @@
     if (i >= 0 && !lb.classList.contains('open')) openLb(i);
   }
   window.addEventListener('hashchange', openFromHash);
-  openFromHash();
+  // A manual refresh should land on the gallery, not reopen the photo the
+  // viewer happened to be showing (its slug sits in the URL). Fresh visits
+  // from a shared link still open the photo.
+  var navEntry = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  if (navEntry.type === 'reload') {
+    var hs = location.hash.replace('#', '');
+    if (hs && idxOfSlug(hs) >= 0) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  } else {
+    openFromHash();
+  }
   // Tour.
   var tourBtn = document.getElementById('tour-btn');
   var tourTimer = null, tourList = [], tourPos = 0, tourRunning = false;
