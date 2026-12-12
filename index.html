@@ -112,6 +112,7 @@
   @keyframes lbIn { from { opacity: 0; } to { opacity: 1; } }
   #lightbox .stage { position: relative; }
   #lightbox .stage img, #lightbox .stage video { transition: opacity 0.38s ease; }
+  #lightbox .stage.sliding img, #lightbox .stage.sliding video { transition: transform 0.45s cubic-bezier(0.32, 0.72, 0.24, 1); }
   #lb-img2 { position: absolute; top: 0; bottom: 0; left: clamp(12px, 4vw, 64px); right: clamp(12px, 4vw, 64px); margin: auto; }
   #lightbox .bar, #lightbox .cap, #lightbox .nav { transition: opacity 0.35s ease; }
   #lightbox.chrome-hidden .bar, #lightbox.chrome-hidden .cap, #lightbox.chrome-hidden .nav { opacity: 0; pointer-events: none; }
@@ -758,14 +759,14 @@
     var seq = navSeq();
     var pos = seq.indexOf(current);
     if (pos === -1) { show(current); return; }
-    show(seq[(pos + d + seq.length) % seq.length]);
+    show(seq[(pos + d + seq.length) % seq.length], d);
   }
 
   // Crossfade: lbImg is the base layer (in normal flow, so the stage's
   // proven flex sizing fits it to the screen); lbImg2 is an absolutely
   // positioned overlay that fades the new photo in over the base, then
   // hands the photo down to the base layer and steps aside.
-  var swapToken = 0;
+  var swapToken = 0, showingVideo = false, lbImg2Photo = null;
   // Auto-hiding viewer chrome.
   var chromeTimer = null;
   function showChrome() {
@@ -778,8 +779,10 @@
   lb.addEventListener('pointerdown', showChrome);
   lb.addEventListener('mousemove', showChrome);
   function crossfadeTo(p) {
+    stage.classList.remove('sliding');
     var token = ++swapToken;
     var went = false;
+    lbImg2Photo = p;
     lbImg2.style.transform = '';
     lbImg2.alt = p.alt;
     lbImg2.src = p.src;
@@ -802,6 +805,7 @@
           lbImg2.style.display = 'none';
           lbImg2.style.opacity = '';
           lbImg2.style.transform = '';
+          lbImg2Photo = null;
         }, 400);
       });
     };
@@ -810,7 +814,56 @@
     setTimeout(go, 600);
   }
 
-  function show(i) {
+  // Versace-style slide (trial, 12 Dec 2026): the old photo slides out as
+  // the new one slides in, both moving together. Direction-aware.
+  function slideTo(p, dir) {
+    // If a previous slide is still mid-flight, land it instantly first.
+    if (lbImg2Photo && lbImg2.style.display !== 'none') {
+      lbImg.src = lbImg2Photo.src; lbImg.alt = lbImg2Photo.alt;
+      lbImg.style.display = '';
+    }
+    stage.classList.remove('sliding');
+    lbImg.style.transform = '';
+    lbImg2.style.transform = '';
+    var token = ++swapToken;
+    var went = false;
+    var w = stage.clientWidth || window.innerWidth;
+    var inX = dir >= 0 ? w : -w;
+    lbImg2Photo = p;
+    lbImg2.alt = p.alt;
+    lbImg2.src = p.src;
+    lbImg2.style.display = '';
+    lbImg2.style.opacity = '1';
+    lbImg2.style.transform = 'translateX(' + inX + 'px)';
+    zoomEl = lbImg2;
+    var go = function() {
+      if (went || token !== swapToken) return;
+      went = true;
+      requestAnimationFrame(function() {
+        if (token !== swapToken) return;
+        stage.classList.add('sliding');
+        void stage.offsetWidth;
+        lbImg2.style.transform = 'translateX(0px)';
+        lbImg.style.transform = 'translateX(' + (-inX) + 'px)';
+        setTimeout(function() {
+          if (token !== swapToken) return;
+          stage.classList.remove('sliding');
+          lbImg.src = p.src; lbImg.alt = p.alt;
+          lbImg.style.display = '';
+          lbImg.style.transform = '';
+          if (zoomEl === lbImg2) zoomEl = lbImg;
+          lbImg2.style.display = 'none';
+          lbImg2.style.transform = '';
+          lbImg2Photo = null;
+        }, 480);
+      });
+    };
+    if (lbImg2.decode) lbImg2.decode().then(go, go);
+    else { lbImg2.onload = go; lbImg2.onerror = go; }
+    setTimeout(go, 700);
+  }
+
+  function show(i, dir) {
     var seq = navSeq();
     var pos = seq.indexOf(i);
     if (pos === -1) { seq = allSeq(); pos = seq.indexOf(i); }
@@ -823,8 +876,9 @@
     resetZoom();
     if (p.video) {
       swapToken++;
-      lbImg.style.display = 'none'; lbImg.style.opacity = '';
-      lbImg2.style.display = 'none'; lbImg2.style.opacity = '';
+      stage.classList.remove('sliding');
+      lbImg.style.display = 'none'; lbImg.style.opacity = ''; lbImg.style.transform = '';
+      lbImg2.style.display = 'none'; lbImg2.style.opacity = ''; lbImg2.style.transform = '';
       lbVideo.pause();
       lbVideo.src = p.video;
       lbVideo.style.display = '';
@@ -832,12 +886,24 @@
       zoomEl = lbVideo;
       lbVideo.play();
       requestAnimationFrame(function() { lbVideo.style.opacity = '1'; });
+      showingVideo = true;
     } else {
       lbVideo.pause();
       lbVideo.removeAttribute('src');
       lbVideo.style.display = 'none';
       lbVideo.style.opacity = '';
-      crossfadeTo(p);
+      if (showingVideo) crossfadeTo(p);
+      else if (dir) slideTo(p, dir);
+      else {
+        swapToken++;
+        stage.classList.remove('sliding');
+        lbImg.src = p.src; lbImg.alt = p.alt;
+        lbImg.style.display = '';
+        lbImg.style.transform = '';
+        lbImg2.style.display = 'none'; lbImg2.style.transform = '';
+        zoomEl = lbImg;
+      }
+      showingVideo = false;
     }
   }
   function openLb(i) {
