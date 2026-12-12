@@ -112,7 +112,9 @@
   @keyframes lbIn { from { opacity: 0; } to { opacity: 1; } }
   #lightbox .stage { position: relative; }
   #lightbox .stage img, #lightbox .stage video { transition: opacity 0.38s ease; }
-  #lb-img2 { position: absolute; top: 0; bottom: 0; left: clamp(12px, 4vw, 64px); right: clamp(12px, 4vw, 64px); margin: auto; }
+  #lb-track { position: absolute; top: 0; bottom: 0; left: clamp(12px, 4vw, 64px); right: clamp(12px, 4vw, 64px); display: flex; transition: opacity 0.3s ease; }
+  #lb-track.anim { transition: transform 0.45s cubic-bezier(0.32, 0.72, 0.24, 1); }
+  #lb-track .cell { flex: 0 0 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
   #lightbox .bar, #lightbox .cap, #lightbox .nav { transition: opacity 0.35s ease; }
   #lightbox.chrome-hidden .bar, #lightbox.chrome-hidden .cap, #lightbox.chrome-hidden .nav { opacity: 0; pointer-events: none; }
   html.jsfade .grid figure { opacity: 0; transform: translateY(10px); transition: opacity 0.55s ease, transform 0.55s ease; }
@@ -272,7 +274,7 @@
     <span class="count" id="lb-count"></span>
     <span class="actions"><button type="button" id="lb-map">View on map</button><button type="button" id="lb-share">Share</button><button type="button" id="lb-close" aria-label="Close">Close &times;</button></span>
   </div>
-  <div class="stage"><img id="lb-img" src="" alt=""><img id="lb-img2" alt="" style="display:none"><video id="lb-video" src="" loop muted playsinline controls style="display:none"></video></div>
+  <div class="stage"><div class="track" id="lb-track"><div class="cell"><img id="lb-img" src="" alt=""></div></div><video id="lb-video" src="" loop muted playsinline controls style="display:none"></video></div>
   <div class="cap"><h2 id="lb-title"></h2><p id="lb-sub"></p></div>
   <button type="button" class="nav prev" id="lb-prev" aria-label="Previous photo">&#8249;</button>
   <button type="button" class="nav next" id="lb-next" aria-label="Next photo">&#8250;</button>
@@ -741,7 +743,7 @@
   // Lightbox.
   var lb = document.getElementById('lightbox'),
       lbImg = document.getElementById('lb-img'),
-      lbImg2 = document.getElementById('lb-img2'),
+      track = document.getElementById('lb-track'),
       lbVideo = document.getElementById('lb-video'),
       lbTitle = document.getElementById('lb-title'),
       lbSub = document.getElementById('lb-sub'),
@@ -758,14 +760,15 @@
     var seq = navSeq();
     var pos = seq.indexOf(current);
     if (pos === -1) { show(current); return; }
-    show(seq[(pos + d + seq.length) % seq.length]);
+    show(seq[(pos + d + seq.length) % seq.length], d);
   }
 
-  // Crossfade: lbImg is the base layer (in normal flow, so the stage's
-  // proven flex sizing fits it to the screen); lbImg2 is an absolutely
-  // positioned overlay that fades the new photo in over the base, then
-  // hands the photo down to the base layer and steps aside.
-  var swapToken = 0;
+  // Slide (v2, 12 Dec 2026, as per versacephotography.com): photos live in
+  // cells on a horizontal track inside the stage; stepping slides the
+  // whole track one cell across, then the old cell is dropped. This is
+  // the standard slider architecture — the earlier two-layer transform
+  // attempt jammed on John's iPhone and was never visibly apparent.
+  var swapToken = 0, showingVideo = false, sliding = false;
   // Auto-hiding viewer chrome.
   var chromeTimer = null;
   function showChrome() {
@@ -777,40 +780,73 @@
   }
   lb.addEventListener('pointerdown', showChrome);
   lb.addEventListener('mousemove', showChrome);
-  function crossfadeTo(p) {
+  function setPhotoDirect(p, fade) {
+    swapToken++;
+    sliding = false;
+    track.classList.remove('anim');
+    track.style.transform = '';
+    track.style.display = '';
+    // Collapse the track back to the cell that holds lbImg.
+    var keep = lbImg.parentNode;
+    Array.prototype.slice.call(track.children).forEach(function(c) {
+      if (c !== keep) track.removeChild(c);
+    });
+    lbImg.src = p.src; lbImg.alt = p.alt;
+    zoomEl = lbImg;
+    if (fade) {
+      track.style.opacity = '0';
+      requestAnimationFrame(function() { track.style.opacity = ''; });
+    } else {
+      track.style.opacity = '';
+    }
+  }
+
+  function slideTo(p, dir) {
     var token = ++swapToken;
+    sliding = true;
+    var cell = document.createElement('div');
+    cell.className = 'cell';
+    var img = document.createElement('img');
+    img.alt = p.alt;
+    img.src = p.src;
+    cell.appendChild(img);
+    var finish = function() {
+      if (token !== swapToken) return;
+      swapToken++;
+      track.classList.remove('anim');
+      track.style.transform = '';
+      if (dir >= 0) track.removeChild(track.firstChild);
+      else track.removeChild(track.lastChild);
+      img.id = 'lb-img';
+      lbImg = img;
+      zoomEl = lbImg;
+      sliding = false;
+    };
     var went = false;
-    lbImg2.style.transform = '';
-    lbImg2.alt = p.alt;
-    lbImg2.src = p.src;
-    lbImg2.style.display = '';
-    lbImg2.style.opacity = '0';
-    zoomEl = lbImg2;
     var go = function() {
       if (went || token !== swapToken) return;
       went = true;
-      requestAnimationFrame(function() {
-        if (token !== swapToken) return;
-        lbImg2.style.opacity = '1';
-        setTimeout(function() {
-          if (token !== swapToken) return;
-          // Settle: the base layer takes the photo (already decoded, so no
-          // flicker) and the overlay steps aside.
-          lbImg.src = p.src; lbImg.alt = p.alt;
-          lbImg.style.display = '';
-          if (zoomEl === lbImg2) { lbImg.style.transform = lbImg2.style.transform; zoomEl = lbImg; }
-          lbImg2.style.display = 'none';
-          lbImg2.style.opacity = '';
-          lbImg2.style.transform = '';
-        }, 400);
+      if (dir < 0) {
+        // Incoming cell sits before the current one: park the track on it
+        // with no animation, then slide back to rest.
+        track.style.transform = 'translateX(-100%)';
+        void track.offsetWidth;
+      }
+      track.classList.add('anim');
+      track.style.transform = dir >= 0 ? 'translateX(-100%)' : 'translateX(0%)';
+      track.addEventListener('transitionend', function h(e) {
+        if (e.propertyName !== 'transform') return;
+        track.removeEventListener('transitionend', h);
+        finish();
       });
+      setTimeout(finish, 650);
     };
-    if (lbImg2.decode) lbImg2.decode().then(go, go);
-    else { lbImg2.onload = go; lbImg2.onerror = go; }
-    setTimeout(go, 600);
+    if (dir >= 0) track.appendChild(cell); else track.insertBefore(cell, track.firstChild);
+    if (img.decode) { img.decode().then(go, go); setTimeout(go, 500); }
+    else { img.onload = go; img.onerror = go; setTimeout(go, 500); }
   }
 
-  function show(i) {
+  function show(i, dir) {
     var seq = navSeq();
     var pos = seq.indexOf(i);
     if (pos === -1) { seq = allSeq(); pos = seq.indexOf(i); }
@@ -823,8 +859,10 @@
     resetZoom();
     if (p.video) {
       swapToken++;
-      lbImg.style.display = 'none'; lbImg.style.opacity = '';
-      lbImg2.style.display = 'none'; lbImg2.style.opacity = '';
+      sliding = false;
+      track.classList.remove('anim');
+      track.style.transform = '';
+      track.style.display = 'none';
       lbVideo.pause();
       lbVideo.src = p.video;
       lbVideo.style.display = '';
@@ -832,12 +870,17 @@
       zoomEl = lbVideo;
       lbVideo.play();
       requestAnimationFrame(function() { lbVideo.style.opacity = '1'; });
+      showingVideo = true;
     } else {
       lbVideo.pause();
       lbVideo.removeAttribute('src');
       lbVideo.style.display = 'none';
       lbVideo.style.opacity = '';
-      crossfadeTo(p);
+      track.style.display = '';
+      if (showingVideo) setPhotoDirect(p, true);
+      else if (dir && !sliding) slideTo(p, dir);
+      else setPhotoDirect(p, false);
+      showingVideo = false;
     }
   }
   function openLb(i) {
@@ -904,7 +947,7 @@
   }
   function resetZoom() {
     zScale = 1; zX = 0; zY = 0;
-    lbImg.style.transform = ''; lbImg2.style.transform = ''; lbVideo.style.transform = '';
+    lbImg.style.transform = ''; lbVideo.style.transform = '';
     pointers.clear(); pinchDist = 0; swipeStart = null;
   }
   stage.addEventListener('pointerdown', function(e) {
