@@ -326,6 +326,17 @@
 <style>
   #lightbox.page-zoomed .stage { touch-action: auto; }
 </style>
+<style>
+  /* Very big viewer (trial, John's word 13 Dec 2026): the photo gets the
+     whole screen; the bar and caption float over it and still fade away.
+     Previous settings: stage sat in the column between the bar and the
+     caption, with stage/cell side padding of clamp(12px, 4vw, 64px).
+     Full restore point: index-backup-2026-12-13-pre-bigviewer.html */
+  #lightbox .stage { position: absolute; inset: 0; padding: 0; }
+  #lightbox .bar { position: absolute; top: 0; left: 0; right: 0; z-index: 3; text-shadow: 0 1px 10px rgba(0,0,0,0.6); }
+  #lightbox .cap { position: absolute; bottom: 0; left: 0; right: 0; z-index: 3; text-shadow: 0 1px 10px rgba(0,0,0,0.6); }
+  #lb-track .cell { padding: 0; }
+</style>
 </head>
 <body>
 <header>
