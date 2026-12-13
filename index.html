@@ -336,6 +336,14 @@
   #lightbox .bar { position: absolute; top: 0; left: 0; right: 0; z-index: 3; text-shadow: 0 1px 10px rgba(0,0,0,0.6); }
   #lightbox .cap { position: absolute; bottom: 0; left: 0; right: 0; z-index: 3; text-shadow: 0 1px 10px rgba(0,0,0,0.6); }
   #lb-track .cell { padding: 0; }
+  /* Videos in the viewer fill the screen like the photos do (13 Dec 2026):
+     the clips are 720px files, and with only max-width/max-height they
+     never scaled UP, so they sat at natural size while the 1600px photos
+     filled the screen. width/height 100% + the existing object-fit:
+     contain scales them to fit, letterboxed on black. The YouTube frame
+     likewise fills its stage instead of stopping at 1100px wide. */
+  #lb-video { width: 100%; height: 100%; }
+  #videobox .videoframe { width: 100%; height: 100%; }
 </style>
 </head>
 <body>
