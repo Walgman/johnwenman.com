@@ -1307,8 +1307,8 @@
     <image:image>
       <image:loc>https://johnwenman.com/mandalay-palace-corridor.jpg</image:loc>
       <image:title>Monks in the Corridor</image:title>
-      <image:caption>Monks walking down a long red-pillared corridor inside Mandalay Palace</image:caption>
-      <image:geo_location>Mandalay Palace, Mandalay, Myanmar</image:geo_location>
+      <image:caption>Monks walking away down a long palace corridor</image:caption>
+      <image:geo_location>Mandalay, Myanmar</image:geo_location>
     </image:image>
     <image:image>
       <image:loc>https://johnwenman.com/petronas-towers.jpg</image:loc>
@@ -1498,9 +1498,9 @@
     </image:image>
     <image:image>
       <image:loc>https://johnwenman.com/mandalay-palace-above.jpg</image:loc>
-      <image:title>Mandalay Palace from Above</image:title>
-      <image:caption>The red roofs and golden tower of Mandalay Palace from above</image:caption>
-      <image:geo_location>Mandalay, Myanmar</image:geo_location>
+      <image:title>Mandalay Palace from the Watchtower</image:title>
+      <image:caption>The red roofs and golden spire of Mandalay Palace, seen from the palace watchtower</image:caption>
+      <image:geo_location>Mandalay Palace, Mandalay, Myanmar</image:geo_location>
     </image:image>
     <image:image>
       <image:loc>https://johnwenman.com/mandalay-moat-view.jpg</image:loc>
