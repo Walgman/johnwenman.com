@@ -985,6 +985,7 @@
     { src: "dead-forest-ponies.jpg", alt: "A pony rolling on its back among the dead trees, another standing beside it", title: "Ponies in the Dead Forest", sub: "Brockenhurst, Hampshire, England", lat: 50.84341, lng: -1.59481, w: 1183, h: 1600 },
     { src: "bangkok-skyline-panorama.jpg", alt: "A wide panorama over Bangkok towards the downtown towers, taken from the top floor of the Sheraton hotel", title: "The Bangkok Skyline", sub: "Talat Noi, Bangkok, Thailand", lat: 13.72958, lng: 100.51385, w: 1600, h: 744 }
 ];
+var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "cunard-ship-southampton.jpg", "calm-sea.jpg", "bagan-balloons.jpg", "phang-nga-sunrise.jpg", "adang-longtail-bow.jpg", "slow-loris.jpg", "cow-zebra-crossing.jpg", "yu-garden-eaves.jpg", "donkey.jpg", "erbil-citadel.jpg", "bagan-temple-sunset.jpg", "tropical-beach.jpg", "shanghai-old-street.jpg", "brawn-f1.jpg", "jaguar-etype.jpg", "jinshanling-tower.jpg", "grand-central-fog.jpg", "overlooking-the-valley.jpg", "chrysler-fog.jpg", "167th-street.jpg", "swfc-night.jpg", "chichen-itza.jpg", "keanu-brawn.jpg", "donkey-blocking-road.jpg", "valley-viewpoint.jpg", "soho-neon.jpg", "forbidden-city-roofs.jpg", "samui-sunset-boats.jpg", "edzna-wide.jpg", "shepherd-and-flock.jpg", "xian-bell-tower.jpg", "dulwich-window-light.jpg", "forbidden-city-pavilion.jpg", "brawn-from-behind.jpg", "eiffel-tower-arch.jpg", "empire-state-view.jpg", "mayan-pyramid.jpg", "pink-sheep.jpg", "mudeford-spit-aerial.jpg", "statue-liberty.jpg", "mcdonalds-drive-thru.jpg", "forbidden-city-tree.jpg", "stormy-beach-2.jpg", "magnolia.jpg", "tower-in-fog.jpg", "tuol-sleng-barbed-wire.jpg", "pirelli-p-zero.jpg", "palm-sunset.jpg", "empire-state-bw.jpg", "ha-long-bay-from-above.jpg", "isle-of-wight-coast.jpg", "sunset-above-clouds.jpg", "hikkaduwa-lagoon-canoe.jpg", "forbidden-city-doorway.jpg", "pink-lips.jpg", "forbidden-city-monks.jpg", "cabaret-singer.jpg", "mandalay-palace-colonnade.jpg", "galle-ramparts-sunset.jpg", "island-cat.jpg", "moonlit-beach.jpg"];
 
   // Build the masonry grid.
   var grid = document.getElementById('photos');
@@ -1432,6 +1433,8 @@
     // moved photos mid-reveal and jolted them. Only re-lay out when
     // the column count or the set of visible photos has changed.
     var key = n + '|';
+    if (dealOrder) for (var vi = 0; vi < dealOrder.length; vi++) key += dealOrder[vi] + ',';
+    key += '|';
     for (var vi = 0; vi < figs.length; vi++) key += (figs[vi].style.display === 'none' ? '0' : '1');
     if (key === lastLayoutKey) return;
     lastLayoutKey = key;
@@ -1448,9 +1451,14 @@
       }
     }
     var k = 0;
-    figs.forEach(function(f) {
-      if (f.style.display === 'none') { cols[n - 1].appendChild(f); }
-      else { cols[k % n].appendChild(f); k++; }
+    var seq = dealOrder || figs.map(function(_, i) { return i; });
+    var dealt = {};
+    seq.forEach(function(i) {
+      var f = figs[i];
+      if (f && f.style.display !== 'none') { cols[k % n].appendChild(f); k++; dealt[i] = 1; }
+    });
+    figs.forEach(function(f, i) {
+      if (!dealt[i]) cols[n - 1].appendChild(f);
     });
   }
   layoutGrid();
@@ -1495,6 +1503,11 @@
   makeChip('Favourites');
   chipPlaces.forEach(makeChip);
   if (Object.keys(smallPlaces).length) makeChip('Miscellaneous');
+  // Favourites keeps its own order (FAV_ORDER), separate from the
+  // gallery order, so reordering a place never moves Favourites.
+  var favRank = {};
+  if (typeof FAV_ORDER !== 'undefined') FAV_ORDER.forEach(function(s, i) { favRank[s] = i; });
+  var dealOrder = null;
   function applyFilter() {
     var q = searchBox.value.trim().toLowerCase();
     var shown = 0;
@@ -1505,7 +1518,15 @@
       figs[i].style.display = ok ? '' : 'none';
       if (ok) { shown++; vis.push(i); }
     });
+    if (!q && activePlace === 'Favourites') {
+      vis = vis.slice().sort(function(a, b) {
+        var ra = (PHOTOS[a].src in favRank) ? favRank[PHOTOS[a].src] : 9999;
+        var rb = (PHOTOS[b].src in favRank) ? favRank[PHOTOS[b].src] : 9999;
+        return (ra - rb) || (a - b);
+      });
+    }
     visibleList = vis;
+    dealOrder = vis;
     resultLine.textContent = (q || activePlace !== 'Favourites') ? (shown + (shown === 1 ? ' image' : ' images')) : '';
     noMatch.style.display = shown ? 'none' : 'block';
     layoutGrid();
