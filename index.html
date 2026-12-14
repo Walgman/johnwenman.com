@@ -1133,6 +1133,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     if (pos === -1) { seq = allSeq(); pos = seq.indexOf(i); }
     current = i;
     var p = PHOTOS[current];
+    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'photo/' + p.src.replace(/\.jpg$/, ''), title: p.title, event: true });
     lbTitle.textContent = p.title;
     lbSub.textContent = p.sub || '';
     lbSub.style.display = p.sub ? '' : 'none';
@@ -1936,5 +1937,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     check();
   })();
 </script>
+<script data-goatcounter="https://johnwenman.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
