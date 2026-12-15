@@ -56,8 +56,6 @@
     transition: opacity 0.25s ease; pointer-events: none;
   }
   .grid button:hover img, .grid button:focus-visible img { opacity: 0.88; }
-  .grid img, .grid video { opacity: 0; }
-  .grid img.ld, .grid video.ld { opacity: 1; transition: opacity 0.45s ease; }
   .grid button:focus-visible { outline: 2px solid #1A1A18; outline-offset: 4px; }
 
   /* About + footer */
@@ -239,8 +237,7 @@
   header nav a { color: #A3A3A0; }
   header nav a:hover { color: #fff; }
   header nav a.on { color: #fff; font-weight: 700; }
-  .grid img, .grid video { background: #3A3A3A; }
-  .videogrid img { background: #141414; }
+  .grid img, .grid video, .videogrid img { background: #141414; }
   .grid button:focus-visible, .videogrid button:focus-visible { outline-color: #F5F4F0; }
   .toolbar input[type="search"] { background: #111; color: #F5F4F0; border-color: #2E2E2E; }
   .toolbar input[type="search"]:focus { border-color: #F5F4F0; }
@@ -1001,24 +998,6 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     }
     return p.video;
   }
-  // Fade grid media in as each item loads, over its placeholder background.
-  function markLoaded(e) {
-    var t = e.target;
-    if (t && (t.tagName === 'IMG' || t.tagName === 'VIDEO')) t.classList.add('ld');
-  }
-  document.addEventListener('load', markLoaded, true);
-  document.addEventListener('loadeddata', markLoaded, true);
-  document.addEventListener('error', markLoaded, true);
-  function sweepLoaded() {
-    var media = document.querySelectorAll('.grid img, .grid video');
-    for (var k = 0; k < media.length; k++) {
-      var el = media[k];
-      if (el.tagName === 'IMG' ? (el.complete && el.naturalWidth > 0) : el.readyState >= 2) el.classList.add('ld');
-    }
-  }
-  window.addEventListener('load', sweepLoaded);
-  setTimeout(sweepLoaded, 4000);
-
   PHOTOS.forEach(function(p, i) {
     var fig = document.createElement('figure');
     if (p.h > p.w) fig.className = 'tall';
