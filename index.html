@@ -416,7 +416,7 @@
     { src: "phang-nga-sunrise.jpg", alt: "Sunrise over the limestone karsts of Phang Nga Bay", title: "Sunrise over the Karsts", sub: "Phang Nga Bay, Thailand", lat: 8.23727, lng: 98.44741 , w: 1600, h: 1200, fav: 1 },
     { src: "bagan-balloons.jpg", alt: "Hot-air balloons floating over the Bagan temple plain at dawn, a golden stupa below", title: "Hot-air balloons at dawn", sub: "Bagan, Myanmar", lat: 21.1388, lng: 94.8836 , w: 1600, h: 1200, fav: 1 },
     { src: "adang-longtail-bow.jpg", alt: "The painted bow of a longtail boat approaching a white-sand beach", title: "The Longtail's Bow", sub: "Koh Adang, Satun, Thailand", lat: 6.50921, lng: 99.31439 , w: 1600, h: 1200, fav: 1 },
-    { src: "slow-loris.jpg", video: "slow-loris.mp4", alt: "A slow loris climbing on a branch at night among leaves and fairy lights", title: "Slow loris", sub: "Phuket, Thailand", lat: 8.0893, lng: 98.2975 , w: 1600, h: 900, fav: 1 },
+    { src: "slow-loris.jpg", video: "slow-loris.mp4", videoHDR: "slow-loris-hdr.mp4", alt: "A slow loris climbing on a branch at night among leaves and fairy lights", title: "Slow loris", sub: "Phuket, Thailand", lat: 8.0893, lng: 98.2975 , w: 1600, h: 900, fav: 1 },
     { src: "tropical-beach.jpg", alt: "A tropical beach with rocks and turquoise water framed by trees", title: "Tropical Beach", sub: "Koh Lipe, Thailand", lat: 6.4844, lng: 99.3107 , w: 1600, h: 1200, fav: 1 },
     { src: "cow-zebra-crossing.jpg", alt: "A cow crossing a zebra crossing on a village street", title: "Cow Crossing", sub: "Brockenhurst, New Forest, England", lat: 50.8163, lng: -1.5783 , w: 1600, h: 1200, fav: 1 },
     { src: "yu-garden-eaves.jpg", alt: "Upturned temple eaves against a blue sky", title: "Yu Garden Eaves", sub: "Yu Garden, Shanghai, China", lat: 31.2292, lng: 121.4875 , w: 1575, h: 1600, fav: 1 },
@@ -999,6 +999,13 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
 
   // Build the masonry grid.
   var grid = document.getElementById('photos');
+  function videoSrc(p) {
+    if (p.videoHDR) {
+      var t = document.createElement('video');
+      if (t.canPlayType && t.canPlayType('video/mp4; codecs="hvc1"')) return p.videoHDR;
+    }
+    return p.video;
+  }
   PHOTOS.forEach(function(p, i) {
     var fig = document.createElement('figure');
     if (p.h > p.w) fig.className = 'tall';
@@ -1009,7 +1016,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     var img = document.createElement('img');
     if (p.video) {
       var vid = document.createElement('video');
-      vid.src = p.video; vid.poster = p.src; vid.autoplay = true; vid.muted = true; vid.loop = true; vid.playsInline = true;
+      vid.src = videoSrc(p); vid.poster = p.src; vid.autoplay = true; vid.muted = true; vid.loop = true; vid.playsInline = true;
       if (p.w) { vid.width = p.w; vid.height = p.h; }
       vid.setAttribute('aria-label', p.alt);
       btn.appendChild(vid);
@@ -1157,7 +1164,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       track.style.transform = '';
       track.style.display = 'none';
       lbVideo.pause();
-      lbVideo.src = p.video;
+      lbVideo.src = videoSrc(p);
       lbVideo.style.display = '';
       lbVideo.style.opacity = '0';
       zoomEl = lbVideo;
