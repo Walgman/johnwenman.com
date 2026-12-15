@@ -3458,5 +3458,11 @@
       <image:caption>A wide panorama over Bangkok towards the downtown towers, taken from the top floor of the Sheraton hotel</image:caption>
       <image:geo_location>Talat Noi, Bangkok, Thailand</image:geo_location>
     </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/piccadilly-underground.jpg</image:loc>
+      <image:title>Piccadilly Underground</image:title>
+      <image:caption>The Underground sign at Piccadilly Circus at night</image:caption>
+      <image:geo_location>London, England</image:geo_location>
+    </image:image>
   </url>
 </urlset>
