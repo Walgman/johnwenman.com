@@ -456,6 +456,7 @@
     { src: "forbidden-city-tree.jpg", alt: "A gnarled ancient tree against a blue sky", title: "Ancient Tree", sub: "Forbidden City, Beijing, China", lat: 39.9163, lng: 116.3972 , w: 1600, h: 1200, fav: 1 },
     { src: "palm-sunset.jpg", alt: "A lone palm tree against a pastel sunset sky", title: "Palm Tree at Sunset", sub: "Prachuap Khiri Khan, Thailand", lat: 12.41029, lng: 99.95897 , w: 1600, h: 1600, fav: 1 },
     { src: "magnolia.jpg", alt: "Pink magnolia blossom on branches against a clear blue sky", video: "magnolia.mp4", title: "Magnolia Blossom", sub: "Berlin, Germany", lat: 52.4649, lng: 13.4655 , w: 960, h: 540, fav: 1 },
+    { src: "magnolia-sun.jpg", alt: "Sun shining through pink magnolia blossom against a blue sky", video: "magnolia-sun.mp4", videoHDR: "magnolia-sun-hdr.mp4", title: "Magnolia Sun", sub: "Berlin, Germany", lat: 52.4649, lng: 13.4654, w: 960, h: 540 },
     { src: "tower-in-fog.jpg", alt: "A skyscraper disappearing into fog", title: "Tower in the Fog", sub: "New York, USA", lat: 40.7579, lng: -73.9734 , w: 703, h: 1294, fav: 1 },
     { src: "tuol-sleng-barbed-wire.jpg", alt: "Barbed wire in silhouette with the Phnom Penh skyline blurred behind, at Tuol Sleng", title: "Barbed wire at Tuol Sleng", sub: "Tuol Sleng, Phnom Penh, Cambodia", lat: 11.54971, lng: 104.91752 , w: 1600, h: 1200, fav: 1 },
     { src: "pirelli-p-zero.jpg", alt: "Close-up of a Pirelli P Zero Formula 1 tyre with yellow lettering", title: "Pirelli P Zero", sub: "Milton Keynes, England", lat: 52.0063, lng: -0.693 , w: 1024, h: 839, fav: 1 },
@@ -999,6 +1000,13 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
 
   // Build the masonry grid.
   var grid = document.getElementById('photos');
+  function videoSrc(p) {
+    if (p.videoHDR) {
+      var t = document.createElement('video');
+      if (t.canPlayType && t.canPlayType('video/mp4; codecs="hvc1"')) return p.videoHDR;
+    }
+    return p.video;
+  }
   PHOTOS.forEach(function(p, i) {
     var fig = document.createElement('figure');
     if (p.h > p.w) fig.className = 'tall';
@@ -1009,7 +1017,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     var img = document.createElement('img');
     if (p.video) {
       var vid = document.createElement('video');
-      vid.src = p.video; vid.poster = p.src; vid.autoplay = true; vid.muted = true; vid.loop = true; vid.playsInline = true;
+      vid.src = videoSrc(p); vid.poster = p.src; vid.autoplay = true; vid.muted = true; vid.loop = true; vid.playsInline = true;
       if (p.w) { vid.width = p.w; vid.height = p.h; }
       vid.setAttribute('aria-label', p.alt);
       btn.appendChild(vid);
@@ -1157,7 +1165,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       track.style.transform = '';
       track.style.display = 'none';
       lbVideo.pause();
-      lbVideo.src = p.video;
+      lbVideo.src = videoSrc(p);
       lbVideo.style.display = '';
       lbVideo.style.opacity = '0';
       zoomEl = lbVideo;
