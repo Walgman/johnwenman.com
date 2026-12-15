@@ -3458,5 +3458,53 @@
       <image:caption>The Underground sign at Piccadilly Circus at night</image:caption>
       <image:geo_location>London, England</image:geo_location>
     </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/wat-phra-singh-monks.jpg</image:loc>
+      <image:title>Monks by the Pond</image:title>
+      <image:caption>Two monks in orange robes walking beside a pond at a temple</image:caption>
+      <image:geo_location>Wat Phra Singh, Chiang Mai, Thailand</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/wat-phra-singh-chedi.jpg</image:loc>
+      <image:title>The Golden Chedi</image:title>
+      <image:caption>A golden chedi seen through palm fronds</image:caption>
+      <image:geo_location>Wat Phra Singh, Chiang Mai, Thailand</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/wat-phra-singh-shrine.jpg</image:loc>
+      <image:title>The Golden Shrine</image:title>
+      <image:caption>A golden shrine with a standing Buddha figure</image:caption>
+      <image:geo_location>Wat Phra Singh, Chiang Mai, Thailand</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/benjakitti-lake-skyline.jpg</image:loc>
+      <image:title>Benjakitti Lake</image:title>
+      <image:caption>The Bangkok skyline reflected in Benjakitti Lake, bougainvillea in the foreground</image:caption>
+      <image:geo_location>Benjakitti Park, Bangkok, Thailand</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/mahanakhon-skyline.jpg</image:loc>
+      <image:title>Mahanakhon Skyline</image:title>
+      <image:caption>The Mahanakhon tower rising over the Bangkok skyline</image:caption>
+      <image:geo_location>Bangkok, Thailand</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bangkok-night-alley.jpg</image:loc>
+      <image:title>Night Alley</image:title>
+      <image:caption>A covered alley at night, pictures lining the wall</image:caption>
+      <image:geo_location>Bangkok, Thailand</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bangkok-at-night.jpg</image:loc>
+      <image:title>Bangkok at Night</image:title>
+      <image:caption>The Bangkok skyline at night</image:caption>
+      <image:geo_location>Bangkok, Thailand</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bangkok-dusk-skyline.jpg</image:loc>
+      <image:title>Dusk Skyline</image:title>
+      <image:caption>The Bangkok skyline at dusk, one tower catching the last of the sun</image:caption>
+      <image:geo_location>Bangkok, Thailand</image:geo_location>
+    </image:image>
   </url>
 </urlset>
