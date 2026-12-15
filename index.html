@@ -217,12 +217,6 @@
   .map-pop .s { color: #6B6B67; font-size: 12.5px; }
   .toolbar .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .lightbox .bar .actions { display: flex; gap: 6px 18px; }
-  .maptools { display: flex; gap: 10px; margin-bottom: 12px; }
-  .maptools button {
-    appearance: none; font: inherit; font-size: 14px; cursor: pointer;
-    padding: 8px 18px; border-radius: 999px; border: 1px solid #1A1A18;
-    background: #1A1A18; color: #FAF9F7;
-  }
   /* Back to top */
   #toTop {
     position: fixed; right: 18px; bottom: 18px; z-index: 60;
@@ -258,7 +252,6 @@
   footer { color: #A3A3A0; }
   footer a { color: #F5F4F0; }
   #map { background: #141414; }
-  .maptools button { background: #F5F4F0; color: #000; border-color: #F5F4F0; }
   #toTop { background: #1C1C1C; color: #F5F4F0; border-color: #2E2E2E; }
 </style>
 <style>
@@ -369,7 +362,6 @@
   <section class="grid" id="photos" aria-label="Photo gallery"></section>
   <p class="nomatch" id="nomatch">No images match that search.</p>
   <section id="mapwrap" hidden aria-label="Map of photo locations">
-    <div class="maptools"><button type="button" id="tour-btn">Take the tour</button></div>
     <div id="map"></div>
   </section>
   <section id="videoswrap" hidden aria-label="Videos">
@@ -1667,7 +1659,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     }
   };
   navMap.addEventListener('click', function(e) { e.preventDefault(); showMap(true); });
-  // Deep links, Share, View on map, Surprise me, Tour.
+  // Deep links, Share, View on map, Surprise me.
   function slugOf(i) { return PHOTOS[i].src.replace(/\.[^.]+$/, ''); }
   function idxOfSlug(s) {
     for (var i = 0; i < PHOTOS.length; i++) if (slugOf(i) === s) return i;
@@ -1723,35 +1715,6 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   } else {
     openFromHash();
   }
-  // Tour.
-  var tourBtn = document.getElementById('tour-btn');
-  var tourTimer = null, tourList = [], tourPos = 0, tourRunning = false;
-  PHOTOS.forEach(function(p, i) { if (typeof p.lat === 'number') tourList.push(i); });
-  function stopTour() {
-    if (tourTimer) { clearTimeout(tourTimer); tourTimer = null; }
-    tourRunning = false;
-    tourBtn.textContent = 'Take the tour';
-  }
-  function tourStep() {
-    if (!tourRunning) return;
-    if (tourPos >= tourList.length) { stopTour(); return; }
-    var i = tourList[tourPos++];
-    var m = markers[i];
-    if (!m) { tourTimer = setTimeout(tourStep, 50); return; }
-    clusterGroup.zoomToShowLayer(m, function() {
-      if (!tourRunning) return;
-      m.openPopup();
-      tourTimer = setTimeout(tourStep, 7000);
-    });
-  }
-  tourBtn.addEventListener('click', function() {
-    if (tourRunning) { stopTour(); return; }
-    if (!map) return;
-    tourPos = 0;
-    tourRunning = true;
-    tourBtn.textContent = 'Stop the tour';
-    tourStep();
-  });
 
   navImages.addEventListener('click', function(e) {
     e.preventDefault();
