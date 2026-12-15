@@ -219,10 +219,10 @@
   .lightbox .bar .actions { display: flex; gap: 6px 18px; }
   /* Back to top */
   #toTop {
-    position: fixed; right: 18px; bottom: 18px; z-index: 60;
-    width: 44px; height: 44px; border-radius: 999px;
+    position: fixed; right: 18px; bottom: 22px; z-index: 60;
+    width: 50px; height: 50px; border-radius: 999px;
     border: 1px solid #D9D8D4; background: #fff; color: #1A1A18;
-    font-size: 18px; line-height: 1; cursor: pointer;
+    font-size: 21px; line-height: 1; cursor: pointer;
     box-shadow: 0 4px 16px rgba(0,0,0,0.12);
     opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
   }
@@ -252,7 +252,7 @@
   footer { color: #A3A3A0; }
   footer a { color: #F5F4F0; }
   #map { background: #141414; }
-  #toTop { background: #1C1C1C; color: #F5F4F0; border-color: #2E2E2E; }
+  #toTop { background: #F5F4F0; color: #000; border-color: #F5F4F0; box-shadow: 0 4px 18px rgba(0,0,0,0.55); }
 </style>
 <style>
   /* Typography tidy-up, Dec 2026 */
@@ -1819,7 +1819,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   // Back to top.
   var toTopBtn = document.getElementById('toTop');
   var mapWrapEl = document.getElementById('mapwrap');
-  function syncToTop() { toTopBtn.className = (window.scrollY > 900 && mapWrapEl.hidden) ? 'show' : ''; }
+  function syncToTop() { var y = window.scrollY || (document.documentElement && document.documentElement.scrollTop) || 0; toTopBtn.className = (y > 700 && mapWrapEl.hidden) ? 'show' : ''; }
   window.addEventListener('scroll', syncToTop, { passive: true });
   toTopBtn.addEventListener('click', function() { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   syncToTop();
