@@ -2433,6 +2433,78 @@
       <image:geo_location>Bagan, Myanmar</image:geo_location>
     </image:image>
     <image:image>
+      <image:loc>https://johnwenman.com/shwezigon-pagoda.jpg</image:loc>
+      <image:title>Shwezigon Pagoda</image:title>
+      <image:caption>The golden Shwezigon Pagoda under a clear blue sky</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bagan-temple-trees.jpg</image:loc>
+      <image:title>Temple among the Trees</image:title>
+      <image:caption>A brick temple with a tall spire seen through trees across dry ground</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/ananda-standing-buddha.jpg</image:loc>
+      <image:title>The Standing Buddha</image:title>
+      <image:caption>A tall standing Buddha inside a dark red shrine chamber at Ananda Temple</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/ananda-corridor.jpg</image:loc>
+      <image:title>Ananda Corridor</image:title>
+      <image:caption>A whitewashed arched corridor inside Ananda Temple, light at the far end</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/ananda-temple-front.jpg</image:loc>
+      <image:title>Ananda Temple Front</image:title>
+      <image:caption>The white facade of Ananda Temple in late afternoon light</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bagan-golden-building.jpg</image:loc>
+      <image:title>The Golden Building</image:title>
+      <image:caption>An ornate golden Burmese building with tiered roofs</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bagan-golden-entrance.jpg</image:loc>
+      <image:title>The Golden Entrance</image:title>
+      <image:caption>A gilded entrance pavilion with carved roofs and a staircase</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bagan-temple-at-dusk.jpg</image:loc>
+      <image:title>Temple at Dusk</image:title>
+      <image:caption>A large temple rising above the scrub in the last light of the day</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bagan-small-temple.jpg</image:loc>
+      <image:title>The Small Temple</image:title>
+      <image:caption>A small brick temple with a dark arched entrance on open ground</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bagan-brick-temple.jpg</image:loc>
+      <image:title>The Brick Temple</image:title>
+      <image:caption>The weathered brick side wall of a temple with latticed windows</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bagan-golden-spire.jpg</image:loc>
+      <image:title>The Golden Spire</image:title>
+      <image:caption>A temple tower with a golden spire above the trees</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bagan-temple-doorway.jpg</image:loc>
+      <image:title>Temple Doorway</image:title>
+      <image:caption>An ornate carved brick doorway into a dark temple</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
       <image:loc>https://johnwenman.com/koh-lipe-longtail.jpg</image:loc>
       <image:title>Longtail Boat</image:title>
       <image:caption>A longtail boat anchored off a white sand beach</image:caption>
@@ -3457,6 +3529,54 @@
       <image:title>Piccadilly Underground</image:title>
       <image:caption>The Underground sign at Piccadilly Circus at night</image:caption>
       <image:geo_location>London, England</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/wat-phra-singh-monks.jpg</image:loc>
+      <image:title>Monks by the Pond</image:title>
+      <image:caption>Two monks in orange robes walking beside a pond at a temple</image:caption>
+      <image:geo_location>Wat Phra Singh, Chiang Mai, Thailand</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/wat-phra-singh-chedi.jpg</image:loc>
+      <image:title>The Golden Chedi</image:title>
+      <image:caption>A golden chedi seen through palm fronds</image:caption>
+      <image:geo_location>Wat Phra Singh, Chiang Mai, Thailand</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/wat-phra-singh-shrine.jpg</image:loc>
+      <image:title>The Golden Shrine</image:title>
+      <image:caption>A golden shrine with a standing Buddha figure</image:caption>
+      <image:geo_location>Wat Phra Singh, Chiang Mai, Thailand</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/benjakitti-lake-skyline.jpg</image:loc>
+      <image:title>Benjakitti Lake</image:title>
+      <image:caption>The Bangkok skyline reflected in Benjakitti Lake, bougainvillea in the foreground</image:caption>
+      <image:geo_location>Benjakitti Park, Bangkok, Thailand</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/mahanakhon-skyline.jpg</image:loc>
+      <image:title>Mahanakhon Skyline</image:title>
+      <image:caption>The Mahanakhon tower rising over the Bangkok skyline</image:caption>
+      <image:geo_location>Bangkok, Thailand</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bangkok-night-alley.jpg</image:loc>
+      <image:title>Night Alley</image:title>
+      <image:caption>A covered alley at night, pictures lining the wall</image:caption>
+      <image:geo_location>Bangkok, Thailand</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bangkok-at-night.jpg</image:loc>
+      <image:title>Bangkok at Night</image:title>
+      <image:caption>The Bangkok skyline at night</image:caption>
+      <image:geo_location>Bangkok, Thailand</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bangkok-dusk-skyline.jpg</image:loc>
+      <image:title>Dusk Skyline</image:title>
+      <image:caption>The Bangkok skyline at dusk, one tower catching the last of the sun</image:caption>
+      <image:geo_location>Bangkok, Thailand</image:geo_location>
     </image:image>
   </url>
 </urlset>
