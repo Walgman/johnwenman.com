@@ -3531,6 +3531,30 @@
       <image:geo_location>London, England</image:geo_location>
     </image:image>
     <image:image>
+      <image:loc>https://johnwenman.com/london-eye.jpg</image:loc>
+      <image:title>London Eye</image:title>
+      <image:caption>The London Eye across the Thames on a grey December day</image:caption>
+      <image:geo_location>London, England</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/horse-guards.jpg</image:loc>
+      <image:title>Horse Guards</image:title>
+      <image:caption>A mounted Life Guards trooper on duty at Horse Guards, Whitehall</image:caption>
+      <image:geo_location>London, England</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/the-supreme-court.jpg</image:loc>
+      <image:title>The Supreme Court</image:title>
+      <image:caption>The Supreme Court on Parliament Square, with red paint thrown down its carved corner</image:caption>
+      <image:geo_location>London, England</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/westminster-abbey.jpg</image:loc>
+      <image:title>Westminster Abbey</image:title>
+      <image:caption>The west towers of Westminster Abbey on a wet December afternoon</image:caption>
+      <image:geo_location>London, England</image:geo_location>
+    </image:image>
+    <image:image>
       <image:loc>https://johnwenman.com/wat-phra-singh-monks.jpg</image:loc>
       <image:title>Monks by the Pond</image:title>
       <image:caption>Two monks in orange robes walking beside a pond at a temple</image:caption>
