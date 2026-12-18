@@ -355,7 +355,15 @@
      The current view's word carries a thin underline; the others
      underline on hover. The emblem file is a circular-alpha crop, so
      it sits cleanly on the black theme. */
-  header { padding-top: 18px; }
+  /* Subtle charcoal glow behind the masthead (19 Dec 2026, John's
+     "try it"): a soft radial pool centred on the emblem-and-name row,
+     peaking at #2b2b2f and fully faded to the site's black before the
+     header's top and bottom edges, so it reads as light, not a box.
+     The extra header padding gives the fade room to die away. */
+  header {
+    padding: 28px clamp(20px, 5vw, 72px) 24px;
+    background: radial-gradient(500px 124px at 170px 52px, #2b2b2f 0%, #141416 45%, #000 80%);
+  }
   .masthead { display: flex; align-items: center; gap: 16px; }
   .masthead .emblem { width: 58px; height: 58px; border-radius: 50%; display: block; flex: none; }
   header .name {
@@ -375,6 +383,7 @@
   header nav a:hover { color: #F5F4F0; border-bottom-color: currentColor; }
   header nav .sep { color: #55554F; letter-spacing: 0; }
   @media (max-width: 640px) {
+    header { background: radial-gradient(440px 118px at 138px 46px, #2b2b2f 0%, #141416 45%, #000 80%); }
     .masthead .emblem { width: 46px; height: 46px; }
     header .name { font-size: 24px; }
     header nav { font-size: 11.5px; gap: 0 9px; }
