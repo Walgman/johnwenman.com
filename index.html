@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v49 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
+  /* Ghost lens, v50 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -2164,7 +2164,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v49): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v50): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2219,28 +2219,33 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       // band between the 0.356 and 0.336 rings (0.346 D above the lens centre);
       // the top gap is trimmed by `cut` so the chips stay near the nav.
       var cut = 24, navTop = (rest - 0.346 * D) - ((spacer - cut) + 28);
-      // Seat the words on the ring by measurement, not by the estimate
-      // above (19 Dec 2026): the estimate left them floating above the
-      // band on John's phone, clear of the ring they belong on. Measure
-      // the nav's centre line with no top offset applied, set `top` by
-      // the exact difference, and put the scroll-rotation pivot on the
-      // lens centre itself, so the words stay locked to the ring.
-      var navEl = document.querySelector('header nav');
-      var oy = null;
-      if (navEl) {
-        var svT = navEl.style.top, svTr = navEl.style.transform;
-        navEl.style.top = '0px'; navEl.style.transform = 'none';
-        var r0 = navEl.getBoundingClientRect(), sY = window.scrollY || 0;
-        navTop = Math.round((rest - 0.346 * D - sY) - (r0.top + r0.height / 2));
-        oy = (rest - sY) - (r0.top + navTop);
-        navEl.style.top = svT; navEl.style.transform = svTr;
+      // Seat the words on the ring by measurement (19 Dec 2026): write
+      // the estimate first so the phone layout (spacer, --D) is in
+      // force, THEN measure where the nav's centre line actually
+      // landed and correct `top` by the difference, with the
+      // scroll-rotation pivot put on the lens centre itself. (v49
+      // measured before the phone layout was applied, corrected
+      // against the wrong position, and pushed the words up onto the
+      // title. The words are not being moved off the ring — this seats
+      // them on it and locks them there.)
+      function glWrite(nt, oy) {
+        glStyle.textContent =
+          ':root{--D:' + D + 'px}' +
+          '#top-spacer{height:' + (spacer - cut).toFixed(2) + 'px}' +
+          'header nav{top:' + nt.toFixed(2) + 'px' + (oy === null ? '' : ';transform-origin:var(--gn-ox, 50%) ' + oy.toFixed(2) + 'px') + '}' +
+          '#ghost-lens{height:' + fh + 'px;margin-bottom:' + (-fh) + 'px;top:' + (lock - rest) + 'px}' +
+          '#ghost-lens .gl-disc{top:' + Math.round(rest - D / 2) + 'px}';
       }
-      glStyle.textContent =
-        ':root{--D:' + D + 'px}' +
-        '#top-spacer{height:' + (spacer - cut).toFixed(2) + 'px}' +
-        'header nav{top:' + navTop.toFixed(2) + 'px' + (oy === null ? '' : ';transform-origin:var(--gn-ox, 50%) ' + oy.toFixed(2) + 'px') + '}' +
-        '#ghost-lens{height:' + fh + 'px;margin-bottom:' + (-fh) + 'px;top:' + (lock - rest) + 'px}' +
-        '#ghost-lens .gl-disc{top:' + Math.round(rest - D / 2) + 'px}';
+      glWrite(navTop, null);
+      var navEl = document.querySelector('header nav');
+      if (navEl) {
+        var svTr = navEl.style.transform;
+        navEl.style.transform = 'none';
+        var r1 = navEl.getBoundingClientRect(), sY = window.scrollY || 0;
+        navEl.style.transform = svTr;
+        var err = (rest - 0.346 * D - sY) - (r1.top + r1.height / 2);
+        if (err) glWrite(navTop + err, (rest - sY) - (r1.top + err));
+      }
     }
     glSize();
     var glW = window.innerWidth;
