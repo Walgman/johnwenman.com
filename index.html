@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v38 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+  /* Ghost lens, v39 (19 Dec 2026, Muse). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -2126,7 +2126,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v38): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v39): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2285,7 +2285,10 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
    the real lens on the page. The original links stay in the DOM
    (the site's scripts work through them); the arc words are
    proxies that click them, and mirror which view is current.
-   If anything here fails, the plain nav simply stays. */
+   The arc is positioned from the replacement's own measured
+   place on the page, then corrected against where the middle
+   word actually landed. If anything here fails, the plain nav
+   simply stays. */
 (function () {
   if (!window.matchMedia || !matchMedia('(min-width: 701px)').matches) return;
   var nav = document.querySelector('header nav');
@@ -2349,18 +2352,9 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   };
   var CS = [-total / 2 + wI + gap + wS / 2, total / 2 - wM - gap - wS / 2];
   var WW = { images: wI, videos: wV, map: wM };
-  var cx = 0, cy = 0, r = 0;
+  var cx = 0, cy = 0, r = 0, centreY = 0;
 
-  function build() {
-    var D = disc.offsetWidth;
-    var ty = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--title-y')) || 56;
-    var centreY = ty + 0.378 * D;
-    var nr = nav.getBoundingClientRect();
-    var svgTop = nr.top + window.scrollY;
-    var svgLeft = nr.left + window.scrollX + (nr.width - 680) / 2;
-    cx = window.innerWidth / 2 - svgLeft;
-    cy = centreY - svgTop;
-    r = 0.313 * D;
+  function draw() {
     var half = 21 * Math.PI / 180;
     var x1 = cx + r * Math.sin(-half), y1 = cy - r * Math.cos(half);
     var x2 = cx + r * Math.sin(half), y2 = cy - r * Math.cos(half);
@@ -2374,6 +2368,22 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     var s = total / 2 + 36, th = s / r;
     sg.setAttribute('transform', 'translate(' + (cx + r * Math.sin(th)) + ' ' + (cy - r * Math.cos(th) - 5) + ')');
     sync();
+  }
+  function build() {
+    var D = disc.offsetWidth;
+    var ty = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--title-y')) || 56;
+    centreY = ty + 0.378 * D;
+    var sr = svg.getBoundingClientRect();
+    cx = window.innerWidth / 2 - (sr.left + window.scrollX);
+    cy = centreY - (sr.top + window.scrollY);
+    r = 0.313 * D;
+    draw();
+    // Closed loop: measure where the middle word actually landed
+    // and shift the arc so its baseline sits on the lens arc.
+    var tb = links.videos.getBoundingClientRect();
+    var actual = tb.bottom + window.scrollY - 3;
+    var d = (centreY - r) - actual;
+    if (Math.abs(d) > 2) { cy += d; draw(); }
   }
   function moveSeg(view) {
     var c = C[view], w = WW[view] / 2 + 5, rr = r + 12;
@@ -2390,9 +2400,13 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     if (toolbar) search.style.visibility = (toolbar.style.display === 'none') ? 'hidden' : '';
   }
   try {
-    build();
     document.documentElement.classList.add('arcnav-on');
-  } catch (e) { return; }
+    void svg.offsetWidth;
+    build();
+  } catch (e) {
+    document.documentElement.classList.remove('arcnav-on');
+    return;
+  }
   var mo = new MutationObserver(sync);
   words.forEach(function (w) { mo.observe(orig[w[0]], { attributes: true, attributeFilter: ['class'] }); });
   mo.observe(toggle, { attributes: true, attributeFilter: ['aria-expanded'] });
