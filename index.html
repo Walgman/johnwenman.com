@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v28 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+  /* Ghost lens, v29 (19 Dec 2026, Muse). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -411,6 +411,7 @@
     margin-bottom: calc(-50vh - var(--title-y) - var(--D) * 0.378);
     top: calc(50vh - var(--title-y) - var(--D) * 0.378);
     color: rgb(255 255 255 / var(--ghost, 0.2));
+    --red: rgb(200 32 42 / var(--ghost-red, 0.5));
     -webkit-mask-image:
       linear-gradient(to bottom, #000 0, #000 calc(var(--title-y) + var(--D) * 0.378 - 50vh), transparent calc(170px + var(--title-y) + var(--D) * 0.378 - 50vh)),
       radial-gradient(ellipse 20% 10% at 0 calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 45%, transparent 92%),
@@ -2081,7 +2082,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v28): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v29): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2100,21 +2101,25 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
 
     // Phone sizing (19 Dec 2026): CSS viewport units land at a
     // different size in John's Safari than in the file, so on phones
-    // the lens takes its size straight from the screen at load:
-    // D = 146% of the screen height, the geometry of his reference
-    // screenshots. Recomputed only when the width changes (a turn
-    // of the phone), never while scrolling, so it cannot drift.
-    // The rise and the stop stay pure CSS sticky.
+    // the lens takes its size straight from the screen at load.
+    // The numbers are measured from John's own screenshots: at load
+    // the lens centre sits at 55% of the screen height and the lens
+    // is 1.178x the screen height across (title across the top,
+    // f-stop numbers at the top and the bottom of the screen);
+    // scrolling raises it to a lock at 40%. Recomputed only when
+    // the width changes (a turn of the phone), never while
+    // scrolling, so it cannot drift. The rise and the stop stay
+    // pure CSS sticky.
     var glStyle = document.createElement('style');
     document.head.appendChild(glStyle);
     function glSize() {
       if (window.innerWidth > 700) { glStyle.textContent = ''; return; }
-      var H = window.innerHeight, D = Math.round(1.46 * H);
-      var fh = Math.round(H / 2 + 56 + 0.378 * D);
+      var H = window.innerHeight, D = Math.round(1.178 * H);
+      var rest = Math.round(0.55 * H), lock = Math.round(0.40 * H), fh = H + rest - lock;
       glStyle.textContent =
         ':root{--D:' + D + 'px}' +
-        '#ghost-lens{height:' + fh + 'px;margin-bottom:' + (-fh) + 'px;top:' + Math.round(H / 2 - 56 - 0.378 * D) + 'px}' +
-        '#ghost-lens .gl-disc{top:' + Math.round(56 - 0.122 * D) + 'px}';
+        '#ghost-lens{height:' + fh + 'px;margin-bottom:' + (-fh) + 'px;top:' + (lock - rest) + 'px}' +
+        '#ghost-lens .gl-disc{top:' + Math.round(rest - D / 2) + 'px}';
     }
     glSize();
     var glW = window.innerWidth;
@@ -2163,6 +2168,13 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     // face at medium weight, like an old Nikon's barrel — no filters.
     circle(body, 497, 2.2);
     circle(body, 482, 1.2);
+    // The red ring on the outer barrel (John, 19 Dec 2026): the top
+    // arc of the 398 ring, crowning the title at the start. Drawn as
+    // an arc, not a full circle, so once the lens has risen into its
+    // lock the red has left the screen entirely — no red anywhere
+    // in the scroll view, on phone or desktop.
+    var ra = pt(398, -105), rb = pt(398, 105);
+    el('path', { d: 'M ' + ra[0] + ' ' + ra[1] + ' A 398 398 0 1 1 ' + rb[0] + ' ' + rb[1], fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 6 }, body);
     circle(body, 398, 1.6);
     circle(body, 388, 1);
     circle(body, 356, 1);
