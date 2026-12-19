@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v46 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
+  /* Ghost lens, v47 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -2146,7 +2146,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v46): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v47): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2185,11 +2185,24 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       // ticks and the f-stop numbers at the top and the bottom of the
       // screen. D is at least 1.45x the screen height, and always enough
       // for the red ring (0.398 D) to clear the screen's corners.
-      var H = window.innerHeight, W = window.innerWidth;
+      // Full screen height (19 Dec 2026): iPhone Safari lets the page run
+      // under its floating bottom toolbar, but innerHeight stops above it,
+      // so a lens sized and clipped to innerHeight ended short of the
+      // photos. The lens now takes the large-viewport / screen height
+      // (never more than 160px past innerHeight), so its markings run to
+      // the real bottom of the screen and the lock sits at the true middle.
+      var Hi = window.innerHeight, W = window.innerWidth, H = Hi;
+      var probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';
+      document.body.appendChild(probe);
+      var big = probe.offsetHeight;
+      document.body.removeChild(probe);
+      if (window.screen && screen.width <= 700) big = Math.max(big, screen.height || 0);
+      if (big > Hi) H = Math.min(big, Hi + 160);
       var D = Math.round(Math.max(1.45 * H, (Math.hypot(W, H) / 2 + 14) / 0.398));
       var rest = Math.round(0.035 * H + 0.398 * D), lock = Math.round(0.50 * H), fh = H + rest - lock;
-      // The nav keeps exactly the place it had: the spacer was sized from the old lens (1.178 H).
-      var spacer = (56 + 0.025 * 1.178 * H + 26).toFixed(2);
+      // The nav keeps exactly the place it had: the spacer was sized from the old lens (1.178 x innerHeight).
+      var spacer = (56 + 0.025 * 1.178 * Hi + 26).toFixed(2);
       glStyle.textContent =
         ':root{--D:' + D + 'px}' +
         '#top-spacer{height:' + spacer + 'px}' +
