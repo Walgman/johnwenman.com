@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v27 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+  /* Ghost lens, v28 (19 Dec 2026, Muse). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -410,10 +410,21 @@
     height: calc(50vh + var(--title-y) + var(--D) * 0.378);
     margin-bottom: calc(-50vh - var(--title-y) - var(--D) * 0.378);
     top: calc(50vh - var(--title-y) - var(--D) * 0.378);
-    color: rgb(255 255 255 / var(--ghost, 0.24));
+    color: rgb(255 255 255 / var(--ghost, 0.2));
+    -webkit-mask-image:
+      linear-gradient(to bottom, #000 0, #000 calc(var(--title-y) + var(--D) * 0.378 - 50vh), transparent calc(170px + var(--title-y) + var(--D) * 0.378 - 50vh)),
+      radial-gradient(ellipse 20% 10% at 0 calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 45%, transparent 92%),
+      radial-gradient(ellipse 20% 10% at 100% calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 45%, transparent 92%);
+    mask-image:
+      linear-gradient(to bottom, #000 0, #000 calc(var(--title-y) + var(--D) * 0.378 - 50vh), transparent calc(170px + var(--title-y) + var(--D) * 0.378 - 50vh)),
+      radial-gradient(ellipse 20% 10% at 0 calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 45%, transparent 92%),
+      radial-gradient(ellipse 20% 10% at 100% calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 45%, transparent 92%);
   }
   @media (max-width: 700px) {
     :root { --D: clamp(1100px, 146vmax, 2400px); }
+    /* Phones keep the open lens of John's screenshots: no mask, and
+       the brighter markings. The matte above is desktop-only. */
+    #ghost-lens { -webkit-mask-image: none; mask-image: none; --ghost: 0.24; }
   }
   #ghost-lens .gl-disc {
     position: absolute; left: 50%; width: var(--D); height: var(--D);
@@ -2070,7 +2081,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v27): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v28): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
