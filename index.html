@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v14 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+  /* Ghost lens, v15 (19 Dec 2026, Muse). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -422,7 +422,7 @@
       radial-gradient(ellipse 28% 16% at 100% calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 25%, transparent 100%);
   }
   @media (max-width: 700px) {
-    :root { --D: clamp(1100px, 172vmax, 2400px); }
+    :root { --D: clamp(1100px, 150vmax, 2400px); }
     #ghost-lens {
       -webkit-mask-image:
         linear-gradient(to bottom, #000 0, #000 calc(170px + var(--title-y) + var(--D) * 0.378 - 50vh), transparent calc(300px + var(--title-y) + var(--D) * 0.378 - 50vh)),
@@ -2115,7 +2115,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v14): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v15): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
