@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v42 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+  /* Ghost lens, v43 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -489,15 +489,31 @@
   header { background: none; }
   @media (max-width: 640px) { header { background: none; } }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Desktop (John, 19 Dec 2026): Images / Videos / Map / search are
+     locked to the lens ring they sit on. The header uses the same
+     sticky travel as the lens (rises with the page, then holds at the
+     same spot relative to the lens centre: 0.353 D above it), and the
+     script turns the nav about the lens centre at the iris ring's own
+     rate, so it rotates off to the left with the markings.
+     Categories (the place chips): any second line is centred. */
+  @media (min-width: 701px) {
+    header { position: sticky; top: calc(50vh - var(--D) * 0.353 - 4px); }
+    header nav {
+      width: fit-content; margin-left: auto; margin-right: auto;
+      transform-origin: 50% calc(var(--D) * 0.353 - 10px);
+    }
+    .chips { justify-content: center; }
+  }
 </style>
 
 
 
 </head>
 <body>
+<div id="top"></div>
 <div id="ghost-lens" aria-hidden="true"></div>
 <div id="top-spacer" aria-hidden="true"></div>
-<header id="top">
+<header>
   <h1 class="sr-only">crushed blacks</h1>
   <nav>
     <a href="#photos" id="nav-images" class="arcw on"><span class="al" style="--dy:25.4px;--rot:-14.9deg">I</span><span class="al" style="--dy:22.1px;--rot:-13.9deg">m</span><span class="al" style="--dy:18.4px;--rot:-12.7deg">a</span><span class="al" style="--dy:15.2px;--rot:-11.5deg">g</span><span class="al" style="--dy:12.4px;--rot:-10.4deg">e</span><span class="al" style="--dy:10.0px;--rot:-9.4deg">s</span></a><span class="sep" aria-hidden="true"><span class="al" style="--dy:5.1px;--rot:-6.7deg">&middot;</span></span><a href="#videos" id="nav-videos" class="arcw"><span class="al" style="--dy:2.1px;--rot:-4.3deg">V</span><span class="al" style="--dy:1.3px;--rot:-3.4deg">i</span><span class="al" style="--dy:0.7px;--rot:-2.5deg">d</span><span class="al" style="--dy:0.2px;--rot:-1.4deg">e</span><span class="al" style="--dy:0.0px;--rot:-0.3deg">o</span><span class="al" style="--dy:0.1px;--rot:0.8deg">s</span></a><span class="sep" aria-hidden="true"><span class="al" style="--dy:1.4px;--rot:3.5deg">&middot;</span></span><a href="#map" id="nav-map" class="arcw"><span class="al" style="--dy:4.1px;--rot:6.0deg">M</span><span class="al" style="--dy:5.9px;--rot:7.2deg">a</span><span class="al" style="--dy:7.8px;--rot:8.3deg">p</span></a>
@@ -2124,7 +2140,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v42): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v43): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2256,12 +2272,37 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     // reduced motion.
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
+    // Desktop nav (Images / Videos / Map / search): locked to the lens
+    // (CSS sticky, see the header rule) and turned about the lens centre
+    // at the iris ring's rate, so it rotates off to the left with the
+    // markings. The turn stops once the nav is past the top edge, so it
+    // never swings back into view from the left.
+    var gnav = document.querySelector('header nav'), IRIS_RATE = 0.03, gnMax = 0;
+    function gnLimit() {
+      // Largest turn (degrees) at which every corner of the nav, with room
+      // for the dropped letters, is still above the top edge once the lens
+      // is locked at the middle of the screen. Pivot is P below the nav's top.
+      gnMax = 0;
+      if (!gnav || window.innerWidth <= 700) return;
+      var P = disc.offsetWidth * 0.353 - 10, hw = gnav.offsetWidth / 2, H = gnav.offsetHeight + 30;
+      for (var d = 0; d < 80; d += 0.25) {
+        var t = d * Math.PI / 180;
+        if (window.innerHeight / 2 + hw * Math.sin(t) + (H - P) * Math.cos(t) > -8) break;
+        gnMax = d;
+      }
+    }
+    gnLimit();
+    window.addEventListener('resize', gnLimit);
     var queued = false;
     function apply() {
       queued = false;
       var y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
       focus.style.transform = 'rotate(' + (y * 0.02).toFixed(3) + 'deg)';
-      iris.style.transform = 'rotate(' + (-y * 0.03).toFixed(3) + 'deg)';
+      iris.style.transform = 'rotate(' + (-y * IRIS_RATE).toFixed(3) + 'deg)';
+      if (gnav) {
+        var a = Math.min(y * IRIS_RATE, gnMax);
+        gnav.style.transform = a ? 'rotate(' + (-a).toFixed(3) + 'deg)' : '';
+      }
     }
     window.addEventListener('scroll', function () {
       if (!queued) { queued = true; requestAnimationFrame(apply); }
