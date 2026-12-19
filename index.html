@@ -409,6 +409,11 @@
     font-weight: 500; fill: currentColor; stroke: none; text-transform: uppercase;
   }
   html.ghost-boost #ghost-lens { --ghost: 0.32; --ghost-red: 0.85; }
+  /* Top spacer (19 Dec 2026): pushes the nav, chips and photos down so
+     the top of the ghost lens, with the engraved name, shows on load. */
+  #top-spacer { height: 16vh; }
+  @media (max-width: 700px) { #top-spacer { height: 30vh; } }
+
   html.ghost-quiet #ghost-lens { --ghost: 0.05; --ghost-red: 0.14; }
   /* Lift the page content above the lens, and let the masthead glow
      fade to transparent instead of solid black so the lens shows
@@ -446,6 +451,7 @@
 <body>
 <div id="ghost-lens" aria-hidden="true"></div>
 <div id="scroll-line" aria-hidden="true"></div>
+<div id="top-spacer" aria-hidden="true"></div>
 <header id="top">
   <nav>
     <a href="#photos" id="nav-images" class="on">Images</a><span class="sep" aria-hidden="true">&middot;</span><a href="#videos" id="nav-videos">Videos</a><span class="sep" aria-hidden="true">&middot;</span><a href="#map" id="nav-map">Map</a>
