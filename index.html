@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v36 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+  /* Ghost lens, v37 (19 Dec 2026, Muse). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -466,6 +466,17 @@
     }
     header nav a { color: rgb(245 244 240 / 0.45); }
     #search-toggle { margin-left: 18px; }
+    /* The words follow the ring (John, 19 Dec 2026): each one is
+       dropped and tilted onto the arc of the lens's inner ring
+       (radius ~751px about the lens centre at rest), so the row
+       curves like the engraved markings around it. The search
+       magnifier drops to the arc's height but stays level. */
+    #nav-images { transform: translateY(24px) rotate(-14.5deg); }
+    #nav-images + .sep { transform: translateY(7px); }
+    #nav-videos { transform: rotate(-1deg); }
+    #nav-videos + .sep { transform: translateY(2px); }
+    #nav-map { transform: translateY(6px) rotate(7.4deg); }
+    #search-toggle { transform: translateY(29px); }
     /* And the pills sit a little lower (John, 19 Dec 2026). */
     .toolbar .chips { margin-top: 10px; }
   }
@@ -2109,7 +2120,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v36): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v37): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
