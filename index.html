@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v31 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+  /* Ghost lens, v32 (19 Dec 2026, Muse). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -418,19 +418,10 @@
     /* Phones: no mask, and the brighter markings. */
     #ghost-lens { -webkit-mask-image: none; mask-image: none; --ghost: 0.24; }
   }
-  /* Desktop (John, 19 Dec 2026): the Mac gets the iPhone's lens —
-     the same lens at the iPhone's proportions (diameter 1.18x the
-     window height) in the same place at the top of the page,
-     nudged down a few points for black space at the top, and
-     locking higher (centre at 41% of the window) so the title
-     and the red have left the screen in the scroll view. */
+  /* Desktop (John, 19 Dec 2026): the lens stays in the same
+     place as it was — just nudged down a few points. */
   @media (min-width: 701px) {
-    :root { --D: clamp(1100px, 118vh, 2400px); --title-y: 76px; }
-    #ghost-lens {
-      height: calc(50vh + var(--title-y) + var(--D) * 0.454);
-      margin-bottom: calc(-50vh - var(--title-y) - var(--D) * 0.454);
-      top: calc(50vh - var(--title-y) - var(--D) * 0.454);
-    }
+    :root { --title-y: 76px; }
   }
   #ghost-lens .gl-disc {
     position: absolute; left: 50%; width: var(--D); height: var(--D);
@@ -2087,7 +2078,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v31): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v32): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2175,11 +2166,12 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     circle(body, 482, 1.2);
     // The red ring (John, 19 Dec 2026): on the 398 ring, above
     // the title — the way it is on the iPhone, whose lens he
-    // likes as it stands. Drawn as the top arc only, spanning
-    // the part that shows at the start, so once the lens has
-    // risen into its lock the red has left the screen entirely
-    // on phone and Mac alike — no red in the scroll view.
-    var ra = pt(398, -26), rb = pt(398, 26);
+    // likes as it stands. Drawn as the top arc only: a broad
+    // sweep across the top at the start (on the phone only the
+    // crown of it ever shows, which is the part he likes), and
+    // once the lens has risen into its lock the red has left
+    // the screen entirely — no red in the scroll view.
+    var ra = pt(398, -50), rb = pt(398, 50);
     el('path', { d: 'M ' + ra[0] + ' ' + ra[1] + ' A 398 398 0 0 1 ' + rb[0] + ' ' + rb[1], fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 6 }, body);
     circle(body, 398, 1.6);
     circle(body, 388, 1);
