@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v51 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
+  /* Ghost lens, v52 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -509,7 +509,13 @@
     transform-origin: var(--gn-ox, 50%) calc(var(--D) * 0.346 + 14px);
   }
   header nav a.arcw .al, header nav .sep .al { display: inline-block; }
-  /* Phone: the nav stays a plain row, exactly as it was (John, 19 Dec 2026). */
+  /* Phone (John, 19 Dec 2026): the nav rides the lens ring too. The lens only
+     rises a short way on a phone, so the nav is not pinned: it lifts away with
+     the page just as the lens locks. Size and offset are set by the script. */
+  @media (max-width: 700px) {
+    header nav a.arcw, header nav a.arcw.on, header nav a.arcw:hover { border-bottom-color: transparent; }
+    #search-toggle { margin-left: -10px; }
+  }
   @media (min-width: 701px) {
     header { position: sticky; top: calc(50vh - var(--D) * 0.353 - 4px); }
     header nav {
@@ -2158,7 +2164,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v51): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v52): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2197,27 +2203,37 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       // ticks and the f-stop numbers at the top and the bottom of the
       // screen. D is at least 1.45x the screen height, and always enough
       // for the red ring (0.398 D) to clear the screen's corners.
-      // H is the layout viewport (innerHeight): the height the sticky
-      // frame actually resolves against. Sizing from the full screen
-      // height (100lvh / screen.height, tried in v47) overshoots it in
-      // Safari by the toolbar difference, which pushed the locked
-      // centre that much too low and the whole bottom band off the
-      // screen (John's screenshot, 19 Dec 2026: top band in place,
-      // nothing at the bottom).
+      // Size basis (19 Dec 2026): innerHeight. The full-screen basis
+      // tried on 19 Dec (100lvh / screen height) pushed the locked
+      // lens too low in Safari and its bottom band never reached the
+      // screen (John's screenshot), so it is reverted.
       var Hi = window.innerHeight, W = window.innerWidth, H = Hi;
       var D = Math.round(Math.max(1.45 * H, (Math.hypot(W, H) / 2 + 14) / 0.398));
       var rest = Math.round(0.035 * H + 0.398 * D), lock = Math.round(0.50 * H), fh = H + rest - lock;
       // The nav keeps exactly the place it had: the spacer was sized from the old lens (1.178 x innerHeight).
       var spacer = 56 + 0.025 * 1.178 * Hi + 26;
-      // The phone nav is a plain row in its natural place and glSize
-      // does not move it (John, 19 Dec 2026: "leave images, videos
-      // and map as they are"). Attempts to ride the words on the ring
-      // (v48-v50) kept shifting them; they are undone.
+      // Nav on the ring (19 Dec 2026): its centre line goes on the middle of the
+      // band between the 0.356 and 0.336 rings (0.346 D above the lens centre);
+      // the top gap is trimmed by `cut` so the chips stay near the nav.
+      var cut = 24, navTop = (rest - 0.346 * D) - ((spacer - cut) + 28);
       glStyle.textContent =
         ':root{--D:' + D + 'px}' +
-        '#top-spacer{height:' + spacer.toFixed(2) + 'px}' +
+        '#top-spacer{height:' + (spacer - cut).toFixed(2) + 'px}' +
+        'header nav{top:' + navTop.toFixed(2) + 'px}' +
         '#ghost-lens{height:' + fh + 'px;margin-bottom:' + (-fh) + 'px;top:' + (lock - rest) + 'px}' +
         '#ghost-lens .gl-disc{top:' + Math.round(rest - D / 2) + 'px}';
+      // The lock (John, 19 Dec 2026): the categories sit in the ring
+      // (Claude's placement, above) — they must also stay there on
+      // scroll. The header is made sticky with a travel equal to the
+      // lens's own (rest - lock), so it holds at the same moment the
+      // lens locks, with the words still on their ring. The header's
+      // natural place is measured with the phone layout in force; a
+      // sticky top does not move it, so the figure is exact.
+      var hdr = document.querySelector('header');
+      if (hdr) {
+        var hDoc = hdr.getBoundingClientRect().top + (window.scrollY || 0);
+        glStyle.textContent += 'header{position:sticky;top:' + (hDoc - (rest - lock)).toFixed(2) + 'px}';
+      }
     }
     glSize();
     var glW = window.innerWidth;
@@ -2361,7 +2377,6 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       gnav.style.transform = 'none'; gnav.style.left = '0px'; gnav.style.removeProperty('--gn-ox');
       for (i = 0; i < pieces.length; i++) pieces[i].style.transform = '';
       if (srch) srch.style.transform = '';
-      if (window.innerWidth <= 700) { gnav.style.transform = saveT; return; }
       for (i = 0; i < pieces.length; i++) pieces[i].style.transform = 'none';
       if (srch) srch.style.transform = 'none';
       var v = document.getElementById('nav-videos'), vs = v.querySelectorAll('.al');
@@ -2397,7 +2412,8 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       // is locked at the middle of the screen. Pivot is P below the nav's top.
       gnMax = 0;
       if (!gnav) return;
-      if (window.innerWidth <= 700) { return; } // Phone: plain row, no turn (John, 19 Dec 2026).
+      // No phone shortcut: the formula below runs for the phone too,
+      // and at phone sizes it gives 0 — the words hold on the ring.
       var P = disc.offsetWidth * 0.346 + 14, hw = gnav.offsetWidth / 2, H = gnav.offsetHeight + 30;
       for (var d = 0; d < 80; d += 0.25) {
         var t = d * Math.PI / 180;
