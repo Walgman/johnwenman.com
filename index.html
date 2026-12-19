@@ -390,49 +390,68 @@
   }
 </style>
 <style>
-  /* Ghost lens, title version (19 Dec 2026). One lens, drawn in hairlines
-     and fixed behind the page. The site name, "crushed blacks", is engraved
-     on the top of its barrel, so the lens is the title. A mask hides the
-     middle of the lens so nothing shows behind the photos; only the corners
-     and edges stay, with the markings turning as you scroll. The top band
-     (with the title) is full strength at the top of the page and fades away
-     over the first 250px of scrolling, and returns when you scroll back up.
+  /* Ghost lens, v3 (19 Dec 2026). Two parts, same lens:
+     1. #ghost-lens: the whole lens, drawn in hairlines at the top of the
+        page with the site name engraved on its barrel. It is part of the
+        page, so it scrolls up and away with the nav and categories.
+     2. #ghost-corners: a fixed copy that shows only the four corners,
+        with the markings turning as you scroll. It is sized so each corner
+        lands on the focus ring, and it fades in as the main lens leaves.
      Tune: --ghost (lines), --ghost-red (ring), --title-a (the title).
      ?ghost=boost previews it stronger, ?ghost=quiet fainter. */
   :root { --D: clamp(900px, 118vmax, 2100px); --title-y: 56px; }
-  #ghost-lens {
-    position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  .gl-host {
+    pointer-events: none; overflow: hidden; z-index: 0;
     color: rgb(255 255 255 / var(--ghost, 0.2));
     --red: rgb(200 32 42 / var(--ghost-red, 0.5));
-    --gl-hole: radial-gradient(ellipse 58% 85% at 50% 55%, transparent 74%, #000 104%);
-    -webkit-mask-image: var(--gl-hole),
-      linear-gradient(to bottom, rgb(0 0 0 / var(--band, 1)) 0, rgb(0 0 0 / var(--band, 1)) 150px, transparent 270px);
-    mask-image: var(--gl-hole),
-      linear-gradient(to bottom, rgb(0 0 0 / var(--band, 1)) 0, rgb(0 0 0 / var(--band, 1)) 150px, transparent 270px);
   }
-  /* On phones the hole is wider, so only the four corners stay. */
-  @media (max-width: 700px) {
-    #ghost-lens { --gl-hole: radial-gradient(ellipse 72% 85% at 50% 55%, transparent 74%, #000 104%); }
+  /* The lens at the top of the page. It scrolls with the page; the lower
+     edge fades out so it never sits behind the photos. */
+  #ghost-lens {
+    position: absolute; top: 0; left: 0; width: 100%; height: 320px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 170px, transparent 320px);
+    mask-image: linear-gradient(to bottom, #000 0, #000 170px, transparent 320px);
   }
+  /* The fixed copy: four corners and nothing in the middle. */
+  #ghost-corners {
+    position: fixed; inset: 0;
+    --cw: 34%; --ch: 30%;
+    -webkit-mask-image:
+      radial-gradient(ellipse var(--cw) var(--ch) at 0 0, rgb(0 0 0 / var(--cn, 0)) 25%, transparent 100%),
+      radial-gradient(ellipse var(--cw) var(--ch) at 100% 0, rgb(0 0 0 / var(--cn, 0)) 25%, transparent 100%),
+      radial-gradient(ellipse var(--cw) var(--ch) at 0 100%, rgb(0 0 0 / var(--cn, 0)) 25%, transparent 100%),
+      radial-gradient(ellipse var(--cw) var(--ch) at 100% 100%, rgb(0 0 0 / var(--cn, 0)) 25%, transparent 100%);
+    mask-image:
+      radial-gradient(ellipse var(--cw) var(--ch) at 0 0, rgb(0 0 0 / var(--cn, 0)) 25%, transparent 100%),
+      radial-gradient(ellipse var(--cw) var(--ch) at 100% 0, rgb(0 0 0 / var(--cn, 0)) 25%, transparent 100%),
+      radial-gradient(ellipse var(--cw) var(--ch) at 0 100%, rgb(0 0 0 / var(--cn, 0)) 25%, transparent 100%),
+      radial-gradient(ellipse var(--cw) var(--ch) at 100% 100%, rgb(0 0 0 / var(--cn, 0)) 25%, transparent 100%);
+  }
+  @media (max-width: 700px) { #ghost-corners { --cw: 46%; --ch: 22%; } }
   /* The lens itself, positioned so the engraved title sits at --title-y
-     whatever the screen size. */
-  #ghost-lens .gl-disc {
+     whatever the screen size. Both copies use the same position, so at the
+     top of the page they line up exactly. */
+  .gl-host .gl-disc {
     position: absolute; left: 50%; width: var(--D); height: var(--D);
     top: calc(var(--title-y) - var(--D) * 0.122);
     transform: translate(-50%, 0);
   }
-  #ghost-lens svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
-  #ghost-lens text {
+  /* The corner copy is centred on the screen and sized so the corners sit
+     on its focus ring (86% of the way out), whatever the window shape. */
+  #ghost-corners { --Dc: calc(1.36 * max(100vw, 100vh)); }
+  @supports (width: calc(hypot(3px, 4px))) { #ghost-corners { --Dc: calc(2 * hypot(50vw, 50vh) / 0.86); } }
+  #ghost-corners .gl-disc { top: 50%; width: var(--Dc); height: var(--Dc); transform: translate(-50%, -50%); }
+  .gl-host svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
+  .gl-host text {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-weight: 500; fill: currentColor; stroke: none; text-transform: uppercase;
   }
-  #ghost-lens text.gl-title { fill: rgb(245 244 240 / var(--title-a, 0.75)); font-weight: 600; }
-  html.ghost-boost #ghost-lens { --ghost: 0.32; --ghost-red: 0.85; }
-  html.ghost-quiet #ghost-lens { --ghost: 0.05; --ghost-red: 0.14; }
+  .gl-host text.gl-title { fill: rgb(245 244 240 / var(--title-a, 0.75)); font-weight: 600; }
+  html.ghost-boost .gl-host { --ghost: 0.32; --ghost-red: 0.85; }
+  html.ghost-quiet .gl-host { --ghost: 0.05; --ghost-red: 0.14; }
   /* Room at the top for the engraved title; the nav, chips and photos start below it. */
   #top-spacer { height: calc(var(--title-y) + var(--D) * 0.025 + 26px); }
-  /* Lift the page content above the lens. The old charcoal glow behind the
-     masthead is gone: it sat behind the nav and dimmed the lens. */
+  /* Page content sits above the lens. */
   header, main, footer { position: relative; z-index: 1; }
   header { background: none; }
   @media (max-width: 640px) { header { background: none; } }
@@ -2093,20 +2112,23 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (title version): draws the lens as SVG, engraves the site
-  // name on the top of the barrel, and turns the rings as the page scrolls.
-  // Three stacked layers, so the browser rasterises each once and then
-  // just rotates it.
+  // Ghost lens (v3): draws the lens as SVG twice. One whole lens at the top
+  // of the page, with the site name engraved on it, that scrolls away with the
+  // page; and a fixed copy showing only the four corners. Rings turn as you
+  // scroll. Three stacked layers per lens, so the browser rasterises each
+  // once and then just rotates it.
   (function () {
-    var host = document.getElementById('ghost-lens');
-    if (!host) return;
+    var page = document.getElementById('ghost-lens');
+    if (!page) return;
     var NS = 'http://www.w3.org/2000/svg', C = 500;
     if (/[?&]ghost=boost/.test(location.search)) document.documentElement.classList.add('ghost-boost');
     if (/[?&]ghost=quiet/.test(location.search)) document.documentElement.classList.add('ghost-quiet');
-
-    var disc = document.createElement('div');
-    disc.className = 'gl-disc';
-    host.appendChild(disc);
+    var corners = document.createElement('div');
+    corners.id = 'ghost-corners';
+    corners.setAttribute('aria-hidden', 'true');
+    page.parentNode.insertBefore(corners, page.nextSibling);
+    page.classList.add('gl-host'); corners.classList.add('gl-host');
+    var name = (document.title || 'crushed blacks').toUpperCase();
 
     function el(tag, attrs, parent) {
       var n = document.createElementNS(NS, tag);
@@ -2114,7 +2136,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       if (parent) parent.appendChild(n);
       return n;
     }
-    function layer() { return el('svg', { viewBox: '0 0 1000 1000', 'aria-hidden': 'true', focusable: 'false' }, disc); }
+    
     function pt(r, deg) { var a = (deg - 90) * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; }
     function circle(p, r, w, extra) {
       var a = { cx: C, cy: C, r: r, fill: 'none', stroke: 'currentColor', 'stroke-width': w || 1.2 };
@@ -2143,81 +2165,91 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       tp.textContent = txt;
     }
 
-    // Layer 1: fixed body of the lens.
-    var body = layer(), i;
-    var defs = el('defs', {}, body);
-    var g = el('radialGradient', { id: 'gl-glass', cx: '36%', cy: '32%', r: '70%' }, defs);
-    el('stop', { offset: '0', 'stop-color': 'currentColor', 'stop-opacity': '0.55' }, g);
-    el('stop', { offset: '0.6', 'stop-color': 'currentColor', 'stop-opacity': '0.08' }, g);
-    el('stop', { offset: '1', 'stop-color': 'currentColor', 'stop-opacity': '0' }, g);
-    circle(body, 497, 2.2);
-    circle(body, 482, 1.2);
-    circle(body, 398, 1.6);
-    circle(body, 388, 1);
-    circle(body, 356, 1);
-    circle(body, 348, 6, { style: 'stroke: var(--red)' });      // the red ring
-    circle(body, 336, 1);
-    circle(body, 268, 1.6);
-    circle(body, 250, 1);
-    circle(body, 200, 1);
-    circle(body, 150, 1.4);
-    el('circle', { cx: C, cy: C, r: 250, fill: 'url(#gl-glass)', stroke: 'none' }, body);
-    function arc(r, a0, a1, w) {
-      var s = pt(r, a0), e = pt(r, a1);
-      el('path', { d: 'M ' + s[0] + ' ' + s[1] + ' A ' + r + ' ' + r + ' 0 0 1 ' + e[0] + ' ' + e[1],
-        fill: 'none', stroke: 'currentColor', 'stroke-width': w, 'stroke-linecap': 'round' }, body);
+    function build(host, withTitle, k) {
+      var disc = document.createElement('div');
+      disc.className = 'gl-disc';
+      host.appendChild(disc);
+      var focus, iris;
+      function layer() { return el('svg', { viewBox: '0 0 1000 1000', 'aria-hidden': 'true', focusable: 'false' }, disc); }
+      // Layer 1: fixed body of the lens.
+      var body = layer(), i;
+      var defs = el('defs', {}, body);
+      var g = el('radialGradient', { id: 'gl-glass' + k, cx: '36%', cy: '32%', r: '70%' }, defs);
+      el('stop', { offset: '0', 'stop-color': 'currentColor', 'stop-opacity': '0.55' }, g);
+      el('stop', { offset: '0.6', 'stop-color': 'currentColor', 'stop-opacity': '0.08' }, g);
+      el('stop', { offset: '1', 'stop-color': 'currentColor', 'stop-opacity': '0' }, g);
+      circle(body, 497, 2.2);
+      circle(body, 482, 1.2);
+      circle(body, 398, 1.6);
+      circle(body, 388, 1);
+      circle(body, 356, 1);
+      circle(body, 348, 6, { style: 'stroke: var(--red)' });      // the red ring
+      circle(body, 336, 1);
+      circle(body, 268, 1.6);
+      circle(body, 250, 1);
+      circle(body, 200, 1);
+      circle(body, 150, 1.4);
+      el('circle', { cx: C, cy: C, r: 250, fill: 'url(#gl-glass' + k + ')', stroke: 'none' }, body);
+      function arc(r, a0, a1, w) {
+        var s = pt(r, a0), e = pt(r, a1);
+        el('path', { d: 'M ' + s[0] + ' ' + s[1] + ' A ' + r + ' ' + r + ' 0 0 1 ' + e[0] + ' ' + e[1],
+          fill: 'none', stroke: 'currentColor', 'stroke-width': w, 'stroke-linecap': 'round' }, body);
+      }
+      arc(222, 292, 338, 2.4);
+      arc(176, 300, 328, 1.6);
+      arc(190, 112, 142, 1.6);
+      // The title, engraved on the top of the barrel. It comes from the page
+      // title, so a rename carries through. Lens specs flank it.
+      if (withTitle) {
+        arcText(body, 'gl-title', 366, 0, 90, name, 17, 8.5, 'gl-title');
+        arcText(body, 'gl-spec-l', 366, -42, 15, '35 MM', 11, 3.4);
+        arcText(body, 'gl-spec-r', 366, 42, 15, '1:1.4', 11, 3.4);
+      }
+
+      // Layer 2: focus ring with a distance scale.
+      focus = layer();
+      circle(focus, 478, 1.4);
+      circle(focus, 402, 1.4);
+      for (i = 0; i < 144; i++) tick(focus, 478, 468, i * 2.5, 1);          // knurling
+      for (i = 0; i < 72; i++) tick(focus, 462, i % 2 ? 454 : 448, i * 5, i % 2 ? 1 : 1.6);
+      var dist = ['0.45', '0.6', '0.8', '1', '1.5', '2.5', '5', '10', '\u221E'];
+      for (i = 0; i < dist.length; i++) label(focus, dist[i], 430, i * 40, 17, 1.5);
+
+      // Layer 3: aperture ring and iris blades, turning the other way.
+      iris = layer();
+      circle(iris, 330, 1);
+      circle(iris, 282, 1);
+      for (i = 0; i < 72; i++) tick(iris, 330, i % 2 ? 323 : 316, i * 5, 1);
+      var stops = ['1.4', '2', '2.8', '4', '5.6', '8', '11', '16'];
+      for (i = 0; i < stops.length; i++) label(iris, stops[i], 299, 22.5 + i * 45, 15, 1);   // offset so none starts behind the nav
+      var n = 9, verts = [];
+      for (i = 0; i < n; i++) verts.push(pt(104, i * 360 / n));
+      el('polygon', { points: verts.map(function (v) { return v[0] + ',' + v[1]; }).join(' '),
+        fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, iris);
+      for (i = 0; i < n; i++) {                                              // blade edges
+        var a = verts[i], b = verts[(i + 1) % n];
+        var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy);
+        el('line', { x1: b[0], y1: b[1], x2: b[0] + dx / len * 90, y2: b[1] + dy / len * 90,
+          stroke: 'currentColor', 'stroke-width': 1 }, iris);
+      }
+      return { focus: focus, iris: iris };
     }
-    arc(222, 292, 338, 2.4);
-    arc(176, 300, 328, 1.6);
-    arc(190, 112, 142, 1.6);
-    // The title, engraved on the top of the barrel. It comes from the page
-    // title, so a rename carries through. Lens specs flank it.
-    var name = (document.title || 'crushed blacks').toUpperCase();
-    arcText(body, 'gl-title', 366, 0, 90, name, 17, 8.5, 'gl-title');
-    arcText(body, 'gl-spec-l', 366, -42, 15, '35 MM', 11, 3.4);
-    arcText(body, 'gl-spec-r', 366, 42, 15, '1:1.4', 11, 3.4);
+    var a = build(page, true, 'a'), b = build(corners, false, 'b');
 
-    // Layer 2: focus ring with a distance scale.
-    var focus = layer();
-    circle(focus, 478, 1.4);
-    circle(focus, 402, 1.4);
-    for (i = 0; i < 144; i++) tick(focus, 478, 468, i * 2.5, 1);          // knurling
-    for (i = 0; i < 72; i++) tick(focus, 462, i % 2 ? 454 : 448, i * 5, i % 2 ? 1 : 1.6);
-    var dist = ['0.45', '0.6', '0.8', '1', '1.5', '2.5', '5', '10', '\u221E'];
-    for (i = 0; i < dist.length; i++) label(focus, dist[i], 430, i * 40, 17, 1.5);
-
-    // Layer 3: aperture ring and iris blades, turning the other way.
-    var iris = layer();
-    circle(iris, 330, 1);
-    circle(iris, 282, 1);
-    for (i = 0; i < 72; i++) tick(iris, 330, i % 2 ? 323 : 316, i * 5, 1);
-    var stops = ['1.4', '2', '2.8', '4', '5.6', '8', '11', '16'];
-    for (i = 0; i < stops.length; i++) label(iris, stops[i], 299, 22.5 + i * 45, 15, 1);   // offset so none starts behind the nav
-    var n = 9, verts = [];
-    for (i = 0; i < n; i++) verts.push(pt(104, i * 360 / n));
-    el('polygon', { points: verts.map(function (v) { return v[0] + ',' + v[1]; }).join(' '),
-      fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, iris);
-    for (i = 0; i < n; i++) {                                              // blade edges
-      var a = verts[i], b = verts[(i + 1) % n];
-      var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy);
-      el('line', { x1: b[0], y1: b[1], x2: b[0] + dx / len * 90, y2: b[1] + dy / len * 90,
-        stroke: 'currentColor', 'stroke-width': 1 }, iris);
-    }
-
-    // Scroll. The top band (title and all) fades out over the first 250px
-    // and comes back as you scroll up. Unless the visitor prefers reduced
-    // motion, the rings also turn and the lens drifts up a little.
+    // Scroll. Rings turn unless the visitor prefers reduced motion. The
+    // corner copy fades in over the first 250px, as the whole lens scrolls
+    // out of view.
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var queued = false, lastBand = -1;
+    var queued = false, lastCn = -1;
     function apply() {
       queued = false;
       var y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
-      var band = Math.round(Math.max(0, Math.min(1, 1 - (y - 30) / 220)) * 50) / 50;
-      if (band !== lastBand) { lastBand = band; host.style.setProperty('--band', band); }
+      var cn = Math.round(Math.max(0, Math.min(1, (y - 30) / 220)) * 50) / 50;
+      if (cn !== lastCn) { lastCn = cn; corners.style.setProperty('--cn', cn); }
       if (!reduced) {
-        focus.style.transform = 'rotate(' + (y * 0.02).toFixed(3) + 'deg)';
-        iris.style.transform = 'rotate(' + (-y * 0.03).toFixed(3) + 'deg)';
-        disc.style.transform = 'translate(-50%, ' + (-Math.min(y * 0.18, 110)).toFixed(1) + 'px)';
+        var f = 'rotate(' + (y * 0.02).toFixed(3) + 'deg)', r = 'rotate(' + (-y * 0.03).toFixed(3) + 'deg)';
+        a.focus.style.transform = f; b.focus.style.transform = f;
+        a.iris.style.transform = r; b.iris.style.transform = r;
       }
     }
     window.addEventListener('scroll', function () {
