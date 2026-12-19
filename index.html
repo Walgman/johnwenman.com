@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v54 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
+  /* Ghost lens, v55 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -410,7 +410,7 @@
     height: calc(50vh + var(--title-y) + var(--D) * 0.378);
     margin-bottom: calc(-50vh - var(--title-y) - var(--D) * 0.378);
     top: calc(50vh - var(--title-y) - var(--D) * 0.378);
-    color: rgb(255 255 255 / var(--ghost, 0.24));
+    color: rgb(255 247 228 / var(--ghost, 0.24));   /* paint: a touch of cream, as on a real lens barrel */
     --red: rgb(200 32 42 / var(--ghost-red, 0.5));
   }
   @media (max-width: 700px) {
@@ -497,8 +497,10 @@
      rate, so it rotates off to the left with the markings.
      Categories (the place chips): any second line is centred. */
   /* Engraved lens marks: shadow wall, light lip, paint (see engrave() in the script). */
-  #ghost-lens .gl-sh { color: rgb(0 0 0 / 0.9); }
-  #ghost-lens .gl-hi { color: rgb(255 255 255 / calc(var(--ghost, 0.24) * 0.45)); }
+  #ghost-lens .gl-sh { color: rgb(0 0 0 / 0.7); }
+  #ghost-lens .gl-hi { color: rgb(255 250 238 / calc(var(--ghost, 0.24) * var(--lip, 0.4))); }
+  #ghost-lens { --lip: 0.3; }
+  @media (max-width: 700px) { #ghost-lens { --lip: 0.5; } }
   #ghost-lens .gl-sh text.gl-title, #ghost-lens .gl-hi text.gl-title { fill: currentColor; }
   /* The nav words and icon are engraved the same way. */
   header nav a, header nav .sep { text-shadow: -0.6px -0.7px 0 rgb(0 0 0 / 0.9), 0.6px 0.7px 0 rgb(255 255 255 / 0.13); }
@@ -2158,7 +2160,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v54): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v55): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2188,6 +2190,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     // pure CSS sticky.
     var glStyle = document.createElement('style');
     document.head.appendChild(glStyle);
+    var glT = 0;   // phone: how far the lens rises before it locks
     function glSize() {
       if (window.innerWidth > 700) { glStyle.textContent = ''; return; }
       // Phone lens (John, 19 Dec 2026): at load the red ring's crown sits
@@ -2197,11 +2200,20 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       // ticks and the f-stop numbers at the top and the bottom of the
       // screen. D is at least 1.45x the screen height, and always enough
       // for the red ring (0.398 D) to clear the screen's corners.
-      // Size basis (19 Dec 2026): innerHeight. The full-screen basis
-      // tried on 19 Dec (100lvh / screen height) pushed the locked
-      // lens too low in Safari and its bottom band never reached the
-      // screen (John's screenshot), so it is reverted.
+      // Full screen height (19 Dec 2026): iPhone Safari lets the page run
+      // under its floating bottom toolbar, but innerHeight stops above it.
+      // The lens takes the large-viewport / screen height (never more than
+      // 160px past innerHeight) so its markings reach the real bottom of the
+      // screen and the lock sits at the true middle. This is safe now the
+      // phone lens is position:fixed (below); under sticky it landed too low.
       var Hi = window.innerHeight, W = window.innerWidth, H = Hi;
+      var probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';
+      document.body.appendChild(probe);
+      var big = probe.offsetHeight;
+      document.body.removeChild(probe);
+      if (window.screen && screen.width <= 700) big = Math.max(big, screen.height || 0);
+      if (big > Hi) H = Math.min(big, Hi + 160);
       var D = Math.round(Math.max(1.45 * H, (Math.hypot(W, H) / 2 + 14) / 0.398));
       var rest = Math.round(0.035 * H + 0.398 * D), lock = Math.round(0.50 * H), fh = H + rest - lock;
       // The nav keeps exactly the place it had: the spacer was sized from the old lens (1.178 x innerHeight).
@@ -2209,25 +2221,22 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       // Nav on the ring (19 Dec 2026): its centre line goes on the middle of the
       // band between the 0.356 and 0.336 rings (0.346 D above the lens centre);
       // the top gap is trimmed by `cut` so the chips stay near the nav.
+      glT = rest - lock;
       var cut = 24, navTop = (rest - 0.346 * D) - ((spacer - cut) + 28);
       glStyle.textContent =
         ':root{--D:' + D + 'px}' +
         '#top-spacer{height:' + (spacer - cut).toFixed(2) + 'px}' +
         'header nav{top:' + navTop.toFixed(2) + 'px}' +
-        '#ghost-lens{height:' + fh + 'px;margin-bottom:' + (-fh) + 'px;top:' + (lock - rest) + 'px}' +
+        // Phone (19 Dec 2026): Safari's sticky stopping point moves with the
+        // status bar and toolbars, and the lens stuttered and lost its lock.
+        // Fixed positioning does not: the frame is pinned to the screen, and
+        // the script lifts it with the page for the first `rest - lock` px
+        // only (the frame is that much taller, so its bottom stays covered),
+        // after which nothing moves it at all.
+        '#ghost-lens{position:fixed;top:0;left:0;right:0;width:auto;margin:0;height:' + (H + rest - lock) + 'px;will-change:transform}' +
         '#ghost-lens .gl-disc{top:' + Math.round(rest - D / 2) + 'px}';
-      // The lock (John, 19 Dec 2026): the categories sit in the ring
-      // (Claude's placement, above) — they must also stay there on
-      // scroll. The header is made sticky with a travel equal to the
-      // lens's own (rest - lock), so it holds at the same moment the
-      // lens locks, with the words still on their ring. The header's
-      // natural place is measured with the phone layout in force; a
-      // sticky top does not move it, so the figure is exact.
-      var hdr = document.querySelector('header');
-      if (hdr) {
-        var hDoc = hdr.getBoundingClientRect().top + (window.scrollY || 0);
-        glStyle.textContent += 'header{position:sticky;top:' + (hDoc - (rest - lock)).toFixed(2) + 'px}';
-      }
+      // The nav is not pinned on a phone: the lens only rises a short way before it locks, and the
+      // nav lifts away with the page as it does (see glLift). The lock keeps the lens still.
     }
     glSize();
     var glW = window.innerWidth;
@@ -2278,6 +2287,8 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     // (light catching the lower lip), and the paint on top. A faint
     // top-lit sheen on the barrel bands lets the dark edge read. No filters,
     // so it stays cheap to turn on a phone.
+    // Groove offset in CSS px: finer on the Mac (it read too bold), a little stronger on a phone.
+    var eo = (window.innerWidth <= 700 ? 0.75 : 0.5) * 1000 / (disc.offsetWidth || 1000);
     function engrave(svg, ink, dx, dy) {
       var sh = ink.cloneNode(true), hi = ink.cloneNode(true), g, d, k;
       [sh, hi].forEach(function (g) {
@@ -2308,6 +2319,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       el('stop', { offset: s[0], 'stop-color': '#fff', 'stop-opacity': s[1] }, sheen);
     });
     annulus(body, 336, 398, 'url(#gl-sheen)');
+    annulus(body, 288, 334, 'url(#gl-sheen)');   // aperture ring band
     annulus(body, 402, 478, 'url(#gl-sheen)');
     annulus(body, 482, 500, 'url(#gl-sheen)');
     var inkB = el('g', { 'class': 'gl-ink' }, body);
@@ -2338,11 +2350,11 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     }
     // Glossy enamel red (John's photograph): a dark red edge under
     // the bright ring, and the glint along its top.
-    var redU = el('circle', { cx: 500, cy: 500, r: 398, fill: 'none', stroke: 'rgb(110 8 14 / 0.9)', 'stroke-width': 8.5 }, body);
-    var redC = el('circle', { cx: 500, cy: 500, r: 398, fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 6, 'stroke-opacity': 1 }, body);
+    var redU = el('circle', { cx: 500, cy: 500, r: 398, fill: 'none', stroke: 'rgb(110 8 14 / 0.9)', 'stroke-width': 6.5 }, body);
+    var redC = el('circle', { cx: 500, cy: 500, r: 398, fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 4.5, 'stroke-opacity': 1 }, body);
     // A thin glint along the top of the red ring, like light on enamel.
     var g1 = pt(396.2, -105), g2 = pt(396.2, 105);
-    var redG = el('path', { d: 'M ' + g1[0] + ' ' + g1[1] + ' A 396.2 396.2 0 1 1 ' + g2[0] + ' ' + g2[1], fill: 'none', stroke: 'rgb(255 190 190 / 0.5)', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, body);
+    var redG = el('path', { d: 'M ' + g1[0] + ' ' + g1[1] + ' A 396.2 396.2 0 1 1 ' + g2[0] + ' ' + g2[1], fill: 'none', stroke: 'rgb(255 190 190 / 0.3)', 'stroke-width': 1, 'stroke-linecap': 'round' }, body);
     circle(inkB, 398, 1.6);
     circle(inkB, 388, 1);
     circle(inkB, 356, 1);
@@ -2351,7 +2363,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     // title, so a rename carries through. The band is otherwise clean,
     // as in John's photograph.
     arcText(inkB, 'gl-title', 366, 0, 90, name, 17, 5, 'gl-title');
-    engrave(body, inkB, 0.55, 0.65);
+    engrave(body, inkB, eo, eo * 1.1);
     body.insertBefore(redU, body.querySelector('.gl-sh'));
     body.insertBefore(redC, body.querySelector('.gl-sh'));
     body.insertBefore(redG, body.querySelector('.gl-sh'));
@@ -2364,7 +2376,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     for (i = 0; i < 72; i++) tick(focusInk, 462, i % 2 ? 454 : 448, i * 5, i % 2 ? 1 : 1.6);
     var dist = ['0.45', '0.6', '0.8', '1', '1.5', '2.5', '5', '10', '\u221E'];
     for (i = 0; i < dist.length; i++) label(focusInk, dist[i], 430, i * 40, 17, 1.5);
-    engrave(focus, focusInk, 0.55, 0.65);
+    engrave(focus, focusInk, eo, eo * 1.1);
 
     // Layer 3: aperture ring and iris blades, turning the other way.
     var iris = layer(), irisInk = el('g', { 'class': 'gl-ink' }, iris);
@@ -2375,7 +2387,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     // no duplicates, nothing mirrored.
     var stops = ['\u221E', 'f/1.4', 'f/2', 'f/2.8', 'f/4', 'f/5.6', 'f/8', 'f/11', 'f/16', 'f/22'];
     for (i = 0; i < stops.length; i++) label(irisInk, stops[i], 299, i * 36, 13.5, 1);
-    engrave(iris, irisInk, 0.55, 0.65);
+    engrave(iris, irisInk, eo, eo * 1.1);
 
     // Scroll: turn the rings a little. The lens itself is moved by
     // the page (CSS sticky); no script positioning. Static for
@@ -2414,6 +2426,15 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(gnArc);
     window.addEventListener('load', gnArc);
     window.addEventListener('resize', gnArc);
+    // Phone: lift the fixed lens with the page until it reaches its lock.
+    function glLift() {
+      if (window.innerWidth > 700) { host.style.transform = ''; return; }
+      var y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+      host.style.transform = 'translate3d(0,' + (-Math.min(y, glT)) + 'px,0)';
+    }
+    glLift();
+    window.addEventListener('scroll', glLift, { passive: true });
+    window.addEventListener('resize', glLift);
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
     // Desktop nav (Images / Videos / Map / search): locked to the lens
