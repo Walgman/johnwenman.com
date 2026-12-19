@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v43 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
+  /* Ghost lens, v44 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -500,9 +500,11 @@
     header { position: sticky; top: calc(50vh - var(--D) * 0.353 - 4px); }
     header nav {
       width: fit-content; margin-left: auto; margin-right: auto;
-      transform-origin: 50% calc(var(--D) * 0.353 - 10px);
+      transform-origin: var(--gn-ox, 50%) calc(var(--D) * 0.353 - 10px); position: relative;
     }
     .chips { justify-content: center; }
+    /* Chips a little lower, clear of the nav lettering (John, 19 Dec 2026). */
+    .toolbar .chips { margin-top: 36px; }
   }
 </style>
 
@@ -2140,7 +2142,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v43): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v44): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2270,6 +2272,41 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     // Scroll: turn the rings a little. The lens itself is moved by
     // the page (CSS sticky); no script positioning. Static for
     // reduced motion.
+    // Nav lettering laid out on the lens's own ring (19 Dec 2026): every
+    // letter, dot and the search icon is placed on a circle about the lens
+    // centre, VIDEOS centred on the lens axis (the same axis as the title),
+    // each piece tilted to the ring. Measured from the real layout, so it
+    // holds at any window size. Phones keep the plain row.
+    var gnav = document.querySelector('header nav');
+    function gnArc() {
+      if (!gnav) return;
+      var pieces = gnav.querySelectorAll('.al'), srch = document.getElementById('search-toggle'), i;
+      var saveT = gnav.style.transform;
+      gnav.style.transform = 'none'; gnav.style.left = '0px'; gnav.style.removeProperty('--gn-ox');
+      for (i = 0; i < pieces.length; i++) pieces[i].style.transform = '';
+      if (srch) srch.style.transform = '';
+      if (window.innerWidth <= 700) { gnav.style.transform = saveT; return; }
+      for (i = 0; i < pieces.length; i++) pieces[i].style.transform = 'none';
+      if (srch) srch.style.transform = 'none';
+      var v = document.getElementById('nav-videos'), vs = v.querySelectorAll('.al');
+      var a0 = vs[0].getBoundingClientRect(), a1 = vs[vs.length - 1].getBoundingClientRect();
+      var x0 = (a0.left + a1.right) / 2, nr = gnav.getBoundingClientRect();
+      var R = disc.offsetWidth * 0.353 - 24;          // lens centre to the letters' centre line
+      var shift = (nr.left + nr.width / 2) - x0;      // moves VIDEOS onto the axis
+      function place(el, cx) {
+        var s = cx - x0, th = s / R;
+        el.style.transform = 'translate(' + (R * Math.sin(th) - s).toFixed(2) + 'px,' + (R * (1 - Math.cos(th))).toFixed(2) + 'px) rotate(' + th.toFixed(4) + 'rad)';
+      }
+      for (i = 0; i < pieces.length; i++) { var r = pieces[i].getBoundingClientRect(); place(pieces[i], r.left + r.width / 2); }
+      if (srch) { var ic = srch.querySelector('svg').getBoundingClientRect(); place(srch, ic.left + ic.width / 2); }
+      gnav.style.left = shift.toFixed(2) + 'px';
+      gnav.style.setProperty('--gn-ox', (nr.width / 2 - shift).toFixed(2) + 'px');
+      gnav.style.transform = saveT;
+    }
+    gnArc();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(gnArc);
+    window.addEventListener('load', gnArc);
+    window.addEventListener('resize', gnArc);
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
     // Desktop nav (Images / Videos / Map / search): locked to the lens
@@ -2277,7 +2314,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     // at the iris ring's rate, so it rotates off to the left with the
     // markings. The turn stops once the nav is past the top edge, so it
     // never swings back into view from the left.
-    var gnav = document.querySelector('header nav'), IRIS_RATE = 0.03, gnMax = 0;
+    var IRIS_RATE = 0.03, gnMax = 0;
     function gnLimit() {
       // Largest turn (degrees) at which every corner of the nav, with room
       // for the dropped letters, is still above the top edge once the lens
