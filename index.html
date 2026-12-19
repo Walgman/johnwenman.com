@@ -395,8 +395,9 @@
         page with the site name engraved on its barrel. It is part of the
         page, so it scrolls up and away with the nav and categories.
      2. #ghost-corners: a fixed copy that shows only the four corners,
-        with the markings turning as you scroll. It is sized so each corner
-        lands on the focus ring, and it fades in as the main lens leaves.
+        with the markings turning as you scroll. It is plain grey, sits over the
+        photos, is sized so each corner lands on the focus ring, and fades
+        in gently once the main lens has gone.
      Tune: --ghost (lines), --ghost-red (ring), --title-a (the title).
      ?ghost=boost previews it stronger, ?ghost=quiet fainter. */
   :root { --D: clamp(900px, 118vmax, 2100px); --title-y: 56px; }
@@ -414,7 +415,8 @@
   }
   /* The fixed copy: four corners and nothing in the middle. */
   #ghost-corners {
-    position: fixed; inset: 0;
+    position: fixed; inset: 0; z-index: 40;   /* over the photos, under the hairline, the up-arrow and the viewer */
+    color: rgb(255 255 255 / calc(var(--ghost, 0.2) * 1.25));
     --cw: 34%; --ch: 30%;
     -webkit-mask-image:
       radial-gradient(ellipse var(--cw) var(--ch) at 0 0, rgb(0 0 0 / var(--cn, 0)) 25%, transparent 100%),
@@ -2183,7 +2185,8 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       circle(body, 398, 1.6);
       circle(body, 388, 1);
       circle(body, 356, 1);
-      circle(body, 348, 6, { style: 'stroke: var(--red)' });      // the red ring
+      if (withTitle) circle(body, 348, 6, { style: 'stroke: var(--red)' });      // the red ring
+        else circle(body, 348, 1.2);                                              // plain grey in the corners
       circle(body, 336, 1);
       circle(body, 268, 1.6);
       circle(body, 250, 1);
@@ -2237,14 +2240,14 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     var a = build(page, true, 'a'), b = build(corners, false, 'b');
 
     // Scroll. Rings turn unless the visitor prefers reduced motion. The
-    // corner copy fades in over the first 250px, as the whole lens scrolls
-    // out of view.
+    // corner copy fades in slowly between 260px and 740px, after the whole
+    // lens has scrolled out of view, so the two never overlap.
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var queued = false, lastCn = -1;
     function apply() {
       queued = false;
       var y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
-      var cn = Math.round(Math.max(0, Math.min(1, (y - 30) / 220)) * 50) / 50;
+      var cn = Math.round(Math.max(0, Math.min(1, (y - 260) / 480)) * 50) / 50;
       if (cn !== lastCn) { lastCn = cn; corners.style.setProperty('--cn', cn); }
       if (!reduced) {
         var f = 'rotate(' + (y * 0.02).toFixed(3) + 'deg)', r = 'rotate(' + (-y * 0.03).toFixed(3) + 'deg)';
