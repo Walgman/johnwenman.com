@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v39 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+  /* Ghost lens, v40 (19 Dec 2026, Muse). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -469,22 +469,23 @@
     /* And the pills sit a little lower (John, 19 Dec 2026). */
     .toolbar .chips { margin-top: 10px; }
   }
-  /* Desktop arc nav (John, 19 Dec 2026): the three categories as
-     true lens markings — letter by letter along the ring, built
-     by the script at the end of the page. The plain nav stays as
-     the working fallback and for smaller screens: the originals
-     are hidden only once the arc is built (html.arcnav-on). */
+  /* Desktop: the categories as lens markings (John, 19 Dec 2026).
+     The words are the ordinary nav links; on desktop each letter
+     is dropped and tilted onto the lens's own arc, the amounts
+     worked out from the lens geometry (r = 751 px about the
+     row's centre, baseline on the 0.313 ring) and the nav's real
+     layout (24 px flex gaps). Plain HTML and CSS only, so every
+     browser renders the same thing. The current view gets a
+     short curved line under its word. Below desktop width none
+     of this applies. */
   @media (min-width: 701px) {
-    #arcnav { display: none; }
-    html.arcnav-on #arcnav { display: block; }
-    html.arcnav-on header nav > a, html.arcnav-on header nav > .sep, html.arcnav-on header nav > #search-toggle { display: none; }
-    #arcnav text { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 500; letter-spacing: 4.5px; }
-    #arcnav a text { fill: rgb(245 244 240 / 0.45); cursor: pointer; }
-    #arcnav a:hover text, #arcnav a.on text { fill: rgb(245 244 240 / 0.92); }
-    #arcnav .sep-t { fill: rgb(245 244 240 / 0.35); }
-    #arc-seg { fill: none; stroke: rgb(245 244 240 / 0.92); stroke-width: 1.5; }
-    #arc-search { color: rgb(245 244 240 / 0.45); cursor: pointer; }
-    #arc-search:hover, #arc-search[aria-expanded="true"] { color: rgb(245 244 240 / 0.92); }
+    header nav a.arcw { letter-spacing: 0; position: relative; border-bottom-color: transparent; }
+    header nav a.arcw:hover { border-bottom-color: transparent; }
+    header nav a.arcw .al { display: inline-block; margin-right: 4.5px; transform: translateY(var(--dy, 0)) rotate(var(--rot, 0)); }
+    header nav .sep .al { display: inline-block; transform: translateY(var(--dy, 0)) rotate(var(--rot, 0)); }
+    header nav a.arcw .arc-u { display: none; position: absolute; left: 50%; top: calc(100% + 1px); overflow: visible; pointer-events: none; }
+    header nav a.arcw.on .arc-u { display: block; }
+    #search-toggle { transform: translateY(var(--dy, 0)); }
   }
   /* Page content sits above the lens. */
   header, main, footer { position: relative; z-index: 1; }
@@ -502,8 +503,8 @@
 <header id="top">
   <h1 class="sr-only">crushed blacks</h1>
   <nav>
-    <a href="#photos" id="nav-images" class="on">Images</a><span class="sep" aria-hidden="true">&middot;</span><a href="#videos" id="nav-videos">Videos</a><span class="sep" aria-hidden="true">&middot;</span><a href="#map" id="nav-map">Map</a>
-  <button type="button" id="search-toggle" aria-label="Search" aria-expanded="false" aria-controls="search"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    <a href="#photos" id="nav-images" class="arcw on"><span class="al" style="--dy:25.4px;--rot:-14.9deg">I</span><span class="al" style="--dy:22.1px;--rot:-13.9deg">m</span><span class="al" style="--dy:18.4px;--rot:-12.7deg">a</span><span class="al" style="--dy:15.2px;--rot:-11.5deg">g</span><span class="al" style="--dy:12.4px;--rot:-10.4deg">e</span><span class="al" style="--dy:10.0px;--rot:-9.4deg">s</span><svg class="arc-u" width="88" height="12" viewBox="0 0 88 12" aria-hidden="true" style="transform: translateX(-50%) translateY(18.6px) rotate(-12.1deg)"><path d="M 1 2 Q 43.8 4.5 87 2" fill="none" stroke="rgb(245 244 240 / 0.92)" stroke-width="1.5"/></svg></a><span class="sep" aria-hidden="true"><span class="al" style="--dy:5.1px;--rot:-6.7deg">&middot;</span></span><a href="#videos" id="nav-videos" class="arcw"><span class="al" style="--dy:2.1px;--rot:-4.3deg">V</span><span class="al" style="--dy:1.3px;--rot:-3.4deg">i</span><span class="al" style="--dy:0.7px;--rot:-2.5deg">d</span><span class="al" style="--dy:0.2px;--rot:-1.4deg">e</span><span class="al" style="--dy:0.0px;--rot:-0.3deg">o</span><span class="al" style="--dy:0.1px;--rot:0.8deg">s</span><svg class="arc-u" width="87" height="12" viewBox="0 0 87 12" aria-hidden="true" style="transform: translateX(-50%) translateY(2.4px) rotate(-1.8deg)"><path d="M 1 2 Q 43.3 4.5 86 2" fill="none" stroke="rgb(245 244 240 / 0.92)" stroke-width="1.5"/></svg></a><span class="sep" aria-hidden="true"><span class="al" style="--dy:1.4px;--rot:3.5deg">&middot;</span></span><a href="#map" id="nav-map" class="arcw"><span class="al" style="--dy:4.1px;--rot:6.0deg">M</span><span class="al" style="--dy:5.9px;--rot:7.2deg">a</span><span class="al" style="--dy:7.8px;--rot:8.3deg">p</span><svg class="arc-u" width="52" height="12" viewBox="0 0 52 12" aria-hidden="true" style="transform: translateX(-50%) translateY(7.7px) rotate(7.1deg)"><path d="M 1 2 Q 25.8 2.9 51 2" fill="none" stroke="rgb(245 244 240 / 0.92)" stroke-width="1.5"/></svg></a>
+  <button type="button" id="search-toggle" style="--dy:23.5px" aria-label="Search" aria-expanded="false" aria-controls="search"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   </nav>
 </header>
 
@@ -2126,7 +2127,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v39): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v40): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2227,8 +2228,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       el('path', { d: 'M ' + p1[0] + ' ' + p1[1] + ' A 398 398 0 0 1 ' + p2[0] + ' ' + p2[1], fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 6, 'stroke-opacity': op }, body);
     }
     redArc(-50, 50, 1);
-    redArc(-55, -50, 0.55); redArc(50, 55, 0.55);
-    redArc(-60, -55, 0.28); redArc(55, 60, 0.28);
+    for (var ra = 50; ra < 66; ra++) { var ro = 0.85 * Math.pow(1 - (ra - 50) / 16, 1.6); redArc(ra, ra + 1, ro); redArc(-ra - 1, -ra, ro); }
     circle(body, 398, 1.6);
     circle(body, 388, 1);
     circle(body, 356, 1);
@@ -2278,142 +2278,6 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
 
 <script data-goatcounter="https://johnwenman.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
-<script>
-/* The three categories as true lens markings (John, 19 Dec 2026):
-   on desktop the plain nav words are replaced by the same words
-   set letter by letter along the lens's own arc, measured from
-   the real lens on the page. The original links stay in the DOM
-   (the site's scripts work through them); the arc words are
-   proxies that click them, and mirror which view is current.
-   The arc is positioned from the replacement's own measured
-   place on the page, then corrected against where the middle
-   word actually landed. If anything here fails, the plain nav
-   simply stays. */
-(function () {
-  if (!window.matchMedia || !matchMedia('(min-width: 701px)').matches) return;
-  var nav = document.querySelector('header nav');
-  var disc = document.querySelector('#ghost-lens .gl-disc');
-  var orig = {
-    images: document.getElementById('nav-images'),
-    videos: document.getElementById('nav-videos'),
-    map: document.getElementById('nav-map')
-  };
-  var toggle = document.getElementById('search-toggle');
-  var toolbar = document.getElementById('toolbar');
-  if (!nav || !disc || !orig.images || !orig.videos || !orig.map || !toggle) return;
-  var NS = 'http://www.w3.org/2000/svg', XL = 'http://www.w3.org/1999/xlink';
-  function E(tag, attrs, parent) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
-  }
-  var svg = E('svg', { id: 'arcnav', width: '680', height: '34', viewBox: '0 0 680 34', 'aria-label': 'Views' }, null);
-  svg.style.margin = '0 auto'; svg.style.flex = 'none'; svg.style.overflow = 'visible'; svg.style.alignSelf = 'flex-start';
-  var path = E('path', { id: 'arcnav-path', fill: 'none', stroke: 'none' }, svg);
-  var seg = E('path', { id: 'arc-seg' }, svg);
-  var words = [['images', 'IMAGES'], ['videos', 'VIDEOS'], ['map', 'MAP']];
-  var links = {}, tps = {};
-  words.forEach(function (w) {
-    var a = E('a', { 'class': 'arc-a' }, svg);
-    a.setAttribute('href', orig[w[0]].getAttribute('href'));
-    a.setAttribute('tabindex', '0');
-    var t = E('text', {}, a);
-    var tp = E('textPath', { 'text-anchor': 'middle' }, t);
-    tp.setAttribute('href', '#arcnav-path'); tp.setAttributeNS(XL, 'xlink:href', '#arcnav-path');
-    tp.textContent = w[1];
-    links[w[0]] = a; tps[w[0]] = tp;
-    a.addEventListener('click', function (ev) { ev.preventDefault(); orig[w[0]].click(); });
-  });
-  var sepTps = [];
-  for (var i = 0; i < 2; i++) {
-    var st = E('text', { 'class': 'sep-t' }, svg);
-    var stp = E('textPath', { 'text-anchor': 'middle' }, st);
-    stp.setAttribute('href', '#arcnav-path'); stp.setAttributeNS(XL, 'xlink:href', '#arcnav-path');
-    stp.textContent = '·';
-    sepTps.push(stp);
-  }
-  var search = E('a', { id: 'arc-search', tabindex: '0' }, svg);
-  var sg = E('g', { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round' }, search);
-  E('circle', { cx: '0', cy: '-2', r: '7' }, sg);
-  E('path', { d: 'M 5 3 L 11 9' }, sg);
-  search.addEventListener('click', function (ev) { ev.preventDefault(); toggle.click(); });
-  nav.appendChild(svg);
 
-  var cv = document.createElement('canvas').getContext('2d');
-  cv.font = '500 15px "Helvetica Neue", Helvetica, Arial, sans-serif';
-  function W(s) { return cv.measureText(s).width + 4.5 * s.length; }
-  var wI = W('IMAGES'), wV = W('VIDEOS'), wM = W('MAP'), wS = W('·'), gap = 16;
-  var total = wI + gap + wS + gap + wV + gap + wS + gap + wM;
-  var C = {
-    images: -total / 2 + wI / 2,
-    videos: -total / 2 + wI + gap + wS + gap + wV / 2,
-    map: total / 2 - wM / 2
-  };
-  var CS = [-total / 2 + wI + gap + wS / 2, total / 2 - wM - gap - wS / 2];
-  var WW = { images: wI, videos: wV, map: wM };
-  var cx = 0, cy = 0, r = 0, centreY = 0;
-
-  function draw() {
-    var half = 21 * Math.PI / 180;
-    var x1 = cx + r * Math.sin(-half), y1 = cy - r * Math.cos(half);
-    var x2 = cx + r * Math.sin(half), y2 = cy - r * Math.cos(half);
-    path.setAttribute('d', 'M ' + x1 + ' ' + y1 + ' A ' + r + ' ' + r + ' 0 0 1 ' + x2 + ' ' + y2);
-    var mid = path.getTotalLength() / 2;
-    tps.images.setAttribute('startOffset', mid + C.images);
-    tps.videos.setAttribute('startOffset', mid + C.videos);
-    tps.map.setAttribute('startOffset', mid + C.map);
-    sepTps[0].setAttribute('startOffset', mid + CS[0]);
-    sepTps[1].setAttribute('startOffset', mid + CS[1]);
-    var s = total / 2 + 36, th = s / r;
-    sg.setAttribute('transform', 'translate(' + (cx + r * Math.sin(th)) + ' ' + (cy - r * Math.cos(th) - 5) + ')');
-    sync();
-  }
-  function build() {
-    var D = disc.offsetWidth;
-    var ty = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--title-y')) || 56;
-    centreY = ty + 0.378 * D;
-    var sr = svg.getBoundingClientRect();
-    cx = window.innerWidth / 2 - (sr.left + window.scrollX);
-    cy = centreY - (sr.top + window.scrollY);
-    r = 0.313 * D;
-    draw();
-    // Closed loop: measure where the middle word actually landed
-    // and shift the arc so its baseline sits on the lens arc.
-    var tb = links.videos.getBoundingClientRect();
-    var actual = tb.bottom + window.scrollY - 3;
-    var d = (centreY - r) - actual;
-    if (Math.abs(d) > 2) { cy += d; draw(); }
-  }
-  function moveSeg(view) {
-    var c = C[view], w = WW[view] / 2 + 5, rr = r + 12;
-    var a1 = (c - w) / r, a2 = (c + w) / r;
-    seg.setAttribute('d', 'M ' + (cx + rr * Math.sin(a1)) + ' ' + (cy - rr * Math.cos(a1)) + ' A ' + rr + ' ' + rr + ' 0 0 1 ' + (cx + rr * Math.sin(a2)) + ' ' + (cy - rr * Math.cos(a2)));
-  }
-  function sync() {
-    words.forEach(function (w) {
-      var on = orig[w[0]].classList.contains('on');
-      links[w[0]].classList.toggle('on', on);
-      if (on) moveSeg(w[0]);
-    });
-    search.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') || 'false');
-    if (toolbar) search.style.visibility = (toolbar.style.display === 'none') ? 'hidden' : '';
-  }
-  try {
-    document.documentElement.classList.add('arcnav-on');
-    void svg.offsetWidth;
-    build();
-  } catch (e) {
-    document.documentElement.classList.remove('arcnav-on');
-    return;
-  }
-  var mo = new MutationObserver(sync);
-  words.forEach(function (w) { mo.observe(orig[w[0]], { attributes: true, attributeFilter: ['class'] }); });
-  mo.observe(toggle, { attributes: true, attributeFilter: ['aria-expanded'] });
-  if (toolbar) mo.observe(toolbar, { attributes: true, attributeFilter: ['style'] });
-  var rt;
-  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(build, 200); });
-})();
-</script>
 </body>
 </html>
