@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v44 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
+  /* Ghost lens, v46 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -500,11 +500,15 @@
     header { position: sticky; top: calc(50vh - var(--D) * 0.353 - 4px); }
     header nav {
       width: fit-content; margin-left: auto; margin-right: auto;
-      transform-origin: var(--gn-ox, 50%) calc(var(--D) * 0.353 - 10px); position: relative;
+      transform-origin: var(--gn-ox, 50%) calc(var(--D) * 0.346 + 14px); position: relative;
+      /* Centre line on the middle of the band between the 0.356 and 0.336 rings (0.346 D). */
+      top: calc(var(--D) * 0.007 - 24px);
     }
     .chips { justify-content: center; }
     /* Chips a little lower, clear of the nav lettering (John, 19 Dec 2026). */
     .toolbar .chips { margin-top: 36px; }
+    /* Search icon weighted in toward the words (John, 19 Dec 2026). */
+    #search-toggle { margin-left: -17px; }
   }
 </style>
 
@@ -2142,7 +2146,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v44): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v46): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2174,10 +2178,21 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     document.head.appendChild(glStyle);
     function glSize() {
       if (window.innerWidth > 700) { glStyle.textContent = ''; return; }
-      var H = window.innerHeight, D = Math.round(1.178 * H);
-      var rest = Math.round(0.55 * H), lock = Math.round(0.40 * H), fh = H + rest - lock;
+      // Phone lens (John, 19 Dec 2026): at load the red ring's crown sits
+      // at the top of the page (3.5% down). The lens rises only a short
+      // way (to a centre of 50%), and once locked it is big enough that
+      // the red ring has left the screen entirely, with the graticule
+      // ticks and the f-stop numbers at the top and the bottom of the
+      // screen. D is at least 1.45x the screen height, and always enough
+      // for the red ring (0.398 D) to clear the screen's corners.
+      var H = window.innerHeight, W = window.innerWidth;
+      var D = Math.round(Math.max(1.45 * H, (Math.hypot(W, H) / 2 + 14) / 0.398));
+      var rest = Math.round(0.035 * H + 0.398 * D), lock = Math.round(0.50 * H), fh = H + rest - lock;
+      // The nav keeps exactly the place it had: the spacer was sized from the old lens (1.178 H).
+      var spacer = (56 + 0.025 * 1.178 * H + 26).toFixed(2);
       glStyle.textContent =
         ':root{--D:' + D + 'px}' +
+        '#top-spacer{height:' + spacer + 'px}' +
         '#ghost-lens{height:' + fh + 'px;margin-bottom:' + (-fh) + 'px;top:' + (lock - rest) + 'px}' +
         '#ghost-lens .gl-disc{top:' + Math.round(rest - D / 2) + 'px}';
     }
@@ -2291,7 +2306,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       var v = document.getElementById('nav-videos'), vs = v.querySelectorAll('.al');
       var a0 = vs[0].getBoundingClientRect(), a1 = vs[vs.length - 1].getBoundingClientRect();
       var x0 = (a0.left + a1.right) / 2, nr = gnav.getBoundingClientRect();
-      var R = disc.offsetWidth * 0.353 - 24;          // lens centre to the letters' centre line
+      var R = disc.offsetWidth * 0.346;          // lens centre to the letters' centre line
       var shift = (nr.left + nr.width / 2) - x0;      // moves VIDEOS onto the axis
       function place(el, cx) {
         var s = cx - x0, th = s / R;
@@ -2321,7 +2336,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       // is locked at the middle of the screen. Pivot is P below the nav's top.
       gnMax = 0;
       if (!gnav || window.innerWidth <= 700) return;
-      var P = disc.offsetWidth * 0.353 - 10, hw = gnav.offsetWidth / 2, H = gnav.offsetHeight + 30;
+      var P = disc.offsetWidth * 0.346 + 14, hw = gnav.offsetWidth / 2, H = gnav.offsetHeight + 30;
       for (var d = 0; d < 80; d += 0.25) {
         var t = d * Math.PI / 180;
         if (window.innerHeight / 2 + hw * Math.sin(t) + (H - P) * Math.cos(t) > -8) break;
