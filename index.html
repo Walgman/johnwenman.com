@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v50 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
+  /* Ghost lens, v51 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -509,13 +509,7 @@
     transform-origin: var(--gn-ox, 50%) calc(var(--D) * 0.346 + 14px);
   }
   header nav a.arcw .al, header nav .sep .al { display: inline-block; }
-  /* Phone (John, 19 Dec 2026): the nav rides the lens ring too. The lens only
-     rises a short way on a phone, so the nav is not pinned: it lifts away with
-     the page just as the lens locks. Size and offset are set by the script. */
-  @media (max-width: 700px) {
-    header nav a.arcw, header nav a.arcw.on, header nav a.arcw:hover { border-bottom-color: transparent; }
-    #search-toggle { margin-left: -10px; }
-  }
+  /* Phone: the nav stays a plain row, exactly as it was (John, 19 Dec 2026). */
   @media (min-width: 701px) {
     header { position: sticky; top: calc(50vh - var(--D) * 0.353 - 4px); }
     header nav {
@@ -2164,7 +2158,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v50): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v51): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2215,37 +2209,15 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       var rest = Math.round(0.035 * H + 0.398 * D), lock = Math.round(0.50 * H), fh = H + rest - lock;
       // The nav keeps exactly the place it had: the spacer was sized from the old lens (1.178 x innerHeight).
       var spacer = 56 + 0.025 * 1.178 * Hi + 26;
-      // Nav on the ring (19 Dec 2026): its centre line goes on the middle of the
-      // band between the 0.356 and 0.336 rings (0.346 D above the lens centre);
-      // the top gap is trimmed by `cut` so the chips stay near the nav.
-      var cut = 24, navTop = (rest - 0.346 * D) - ((spacer - cut) + 28);
-      // Seat the words on the ring by measurement (19 Dec 2026): write
-      // the estimate first so the phone layout (spacer, --D) is in
-      // force, THEN measure where the nav's centre line actually
-      // landed and correct `top` by the difference, with the
-      // scroll-rotation pivot put on the lens centre itself. (v49
-      // measured before the phone layout was applied, corrected
-      // against the wrong position, and pushed the words up onto the
-      // title. The words are not being moved off the ring — this seats
-      // them on it and locks them there.)
-      function glWrite(nt, oy) {
-        glStyle.textContent =
-          ':root{--D:' + D + 'px}' +
-          '#top-spacer{height:' + (spacer - cut).toFixed(2) + 'px}' +
-          'header nav{top:' + nt.toFixed(2) + 'px' + (oy === null ? '' : ';transform-origin:var(--gn-ox, 50%) ' + oy.toFixed(2) + 'px') + '}' +
-          '#ghost-lens{height:' + fh + 'px;margin-bottom:' + (-fh) + 'px;top:' + (lock - rest) + 'px}' +
-          '#ghost-lens .gl-disc{top:' + Math.round(rest - D / 2) + 'px}';
-      }
-      glWrite(navTop, null);
-      var navEl = document.querySelector('header nav');
-      if (navEl) {
-        var svTr = navEl.style.transform;
-        navEl.style.transform = 'none';
-        var r1 = navEl.getBoundingClientRect(), sY = window.scrollY || 0;
-        navEl.style.transform = svTr;
-        var err = (rest - 0.346 * D - sY) - (r1.top + r1.height / 2);
-        if (err) glWrite(navTop + err, (rest - sY) - (r1.top + err));
-      }
+      // The phone nav is a plain row in its natural place and glSize
+      // does not move it (John, 19 Dec 2026: "leave images, videos
+      // and map as they are"). Attempts to ride the words on the ring
+      // (v48-v50) kept shifting them; they are undone.
+      glStyle.textContent =
+        ':root{--D:' + D + 'px}' +
+        '#top-spacer{height:' + spacer.toFixed(2) + 'px}' +
+        '#ghost-lens{height:' + fh + 'px;margin-bottom:' + (-fh) + 'px;top:' + (lock - rest) + 'px}' +
+        '#ghost-lens .gl-disc{top:' + Math.round(rest - D / 2) + 'px}';
     }
     glSize();
     var glW = window.innerWidth;
@@ -2389,6 +2361,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       gnav.style.transform = 'none'; gnav.style.left = '0px'; gnav.style.removeProperty('--gn-ox');
       for (i = 0; i < pieces.length; i++) pieces[i].style.transform = '';
       if (srch) srch.style.transform = '';
+      if (window.innerWidth <= 700) { gnav.style.transform = saveT; return; }
       for (i = 0; i < pieces.length; i++) pieces[i].style.transform = 'none';
       if (srch) srch.style.transform = 'none';
       var v = document.getElementById('nav-videos'), vs = v.querySelectorAll('.al');
@@ -2424,7 +2397,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       // is locked at the middle of the screen. Pivot is P below the nav's top.
       gnMax = 0;
       if (!gnav) return;
-      if (window.innerWidth <= 700) { gnMax = 90; return; }
+      if (window.innerWidth <= 700) { return; } // Phone: plain row, no turn (John, 19 Dec 2026).
       var P = disc.offsetWidth * 0.346 + 14, hw = gnav.offsetWidth / 2, H = gnav.offsetHeight + 30;
       for (var d = 0; d < 80; d += 0.25) {
         var t = d * Math.PI / 180;
