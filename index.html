@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v26 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+  /* Ghost lens, v27 (19 Dec 2026, Muse). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -414,8 +414,6 @@
   }
   @media (max-width: 700px) {
     :root { --D: clamp(1100px, 146vmax, 2400px); }
-  }
-    #ghost-lens .gl-disc { top: calc(10px - var(--D) * 0.003); }
   }
   #ghost-lens .gl-disc {
     position: absolute; left: 50%; width: var(--D); height: var(--D);
@@ -2072,7 +2070,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v26): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v27): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2088,6 +2086,30 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     var disc = document.createElement('div');
     disc.className = 'gl-disc';
     host.appendChild(disc);
+
+    // Phone sizing (19 Dec 2026): CSS viewport units land at a
+    // different size in John's Safari than in the file, so on phones
+    // the lens takes its size straight from the screen at load:
+    // D = 146% of the screen height, the geometry of his reference
+    // screenshots. Recomputed only when the width changes (a turn
+    // of the phone), never while scrolling, so it cannot drift.
+    // The rise and the stop stay pure CSS sticky.
+    var glStyle = document.createElement('style');
+    document.head.appendChild(glStyle);
+    function glSize() {
+      if (window.innerWidth > 700) { glStyle.textContent = ''; return; }
+      var H = window.innerHeight, D = Math.round(1.46 * H);
+      var fh = Math.round(H / 2 + 56 + 0.378 * D);
+      glStyle.textContent =
+        ':root{--D:' + D + 'px}' +
+        '#ghost-lens{height:' + fh + 'px;margin-bottom:' + (-fh) + 'px;top:' + Math.round(H / 2 - 56 - 0.378 * D) + 'px}' +
+        '#ghost-lens .gl-disc{top:' + Math.round(56 - 0.122 * D) + 'px}';
+    }
+    glSize();
+    var glW = window.innerWidth;
+    window.addEventListener('resize', function () {
+      if (window.innerWidth !== glW) { glW = window.innerWidth; glSize(); }
+    });
 
     function el(tag, attrs, parent) {
       var n = document.createElementNS(NS, tag);
