@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v34 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+  /* Ghost lens, v35 (19 Dec 2026, Muse). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -447,6 +447,26 @@
      and does not move. */
   @media (min-width: 701px) {
     #top-spacer { height: calc(var(--title-y) + var(--D) * 0.025 + 26px - 30px); }
+  }
+  /* Desktop (John, 19 Dec 2026): the three categories as lens
+     markings — Images, Videos, Map centred in the empty middle
+     of the lens, in the engraving face at the markings' own
+     proportions (Helvetica, weight 500, capitals, letter-spacing
+     0.3em), the current view brighter like the title. The pills
+     stay as they are. The lens does not move. */
+  @media (min-width: 701px) {
+    header {
+      justify-content: center;
+      background: radial-gradient(520px 96px at 50% 40px, #2b2b2f 0%, #141416 45%, #000 80%);
+    }
+    header nav {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: 15px; letter-spacing: 0.3em; gap: 0 18px;
+    }
+    header nav a { color: rgb(245 244 240 / 0.45); }
+    #search-toggle { margin-left: 18px; }
+    /* And the pills sit a little lower (John, 19 Dec 2026). */
+    .toolbar .chips { margin-top: 10px; }
   }
   /* Page content sits above the lens. */
   header, main, footer { position: relative; z-index: 1; }
@@ -2088,7 +2108,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v34): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v35): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
