@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v9 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+  /* Ghost lens, v10 (19 Dec 2026, Muse). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -2114,7 +2114,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v9): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v10): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2168,11 +2168,6 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
 
     // Layer 1: fixed body of the lens.
     var body = layer(), i;
-    var defs = el('defs', {}, body);
-    var g = el('radialGradient', { id: 'gl-glass', cx: '36%', cy: '32%', r: '70%' }, defs);
-    el('stop', { offset: '0', 'stop-color': 'currentColor', 'stop-opacity': '0.55' }, g);
-    el('stop', { offset: '0.6', 'stop-color': 'currentColor', 'stop-opacity': '0.08' }, g);
-    el('stop', { offset: '1', 'stop-color': 'currentColor', 'stop-opacity': '0' }, g);
     circle(body, 497, 2.2);
     circle(body, 482, 1.2);
     circle(body, 398, 1.6);
@@ -2180,19 +2175,6 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     circle(body, 356, 1);
     circle(body, 348, 6, { style: 'stroke: var(--red)' });      // the red ring
     circle(body, 336, 1);
-    circle(body, 268, 1.6);
-    circle(body, 250, 1);
-    circle(body, 200, 1);
-    circle(body, 150, 1.4);
-    el('circle', { cx: C, cy: C, r: 250, fill: 'url(#gl-glass)', stroke: 'none' }, body);
-    function arc(r, a0, a1, w) {
-      var s = pt(r, a0), e = pt(r, a1);
-      el('path', { d: 'M ' + s[0] + ' ' + s[1] + ' A ' + r + ' ' + r + ' 0 0 1 ' + e[0] + ' ' + e[1],
-        fill: 'none', stroke: 'currentColor', 'stroke-width': w, 'stroke-linecap': 'round' }, body);
-    }
-    arc(222, 292, 338, 2.4);
-    arc(176, 300, 328, 1.6);
-    arc(190, 112, 142, 1.6);
     // The title, engraved on the top of the barrel. It comes from the page
     // title, so a rename carries through. Lens specs flank it.
     arcText(body, 'gl-title', 366, 0, 90, name, 17, 8.5, 'gl-title');
@@ -2215,16 +2197,6 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     for (i = 0; i < 72; i++) tick(iris, 330, i % 2 ? 323 : 316, i * 5, 1);
     var stops = ['1.4', '2', '2.8', '4', '5.6', '8', '11', '16'];
     for (i = 0; i < stops.length; i++) label(iris, stops[i], 299, 22.5 + i * 45, 15, 1);   // offset so none starts behind the nav
-    var n = 9, verts = [];
-    for (i = 0; i < n; i++) verts.push(pt(104, i * 360 / n));
-    el('polygon', { points: verts.map(function (v) { return v[0] + ',' + v[1]; }).join(' '),
-      fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, iris);
-    for (i = 0; i < n; i++) {                                              // blade edges
-      var a = verts[i], b = verts[(i + 1) % n];
-      var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy);
-      el('line', { x1: b[0], y1: b[1], x2: b[0] + dx / len * 90, y2: b[1] + dy / len * 90,
-        stroke: 'currentColor', 'stroke-width': 1 }, iris);
-    }
 
     // Scroll: turn the rings a little. The lens itself is moved by
     // the page (CSS sticky); no script positioning. Static for
