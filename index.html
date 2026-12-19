@@ -390,57 +390,53 @@
   }
 </style>
 <style>
-  /* Ghost lens, v8 (19 Dec 2026, Muse). v7 fixed per John's notes:
-     ONE lens, fixed behind the page, engraved title at the top. A mask
-     now hides the middle of the lens, so only the top band (the title)
-     and the four corners show, as in Claude's v4. The rise is a smooth
-     glide: once you scroll a little, the disc glides up and locks with
-     its centre at the middle of the screen, the four corners landing
-     on the aperture ring; scroll back to the top and it glides back.
-     The rings turn as you scroll. Behind the content throughout, so
-     the markings never cross the photos.
+  /* Ghost lens, v9 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+     the top of the page, engraved title on its barrel. The frame is
+     taller than the screen by exactly the travel distance, and its
+     sticky top is set to minus that distance, so the lens scrolls up
+     WITH the page, in line with everything else, and then locks with
+     its centre at the middle of the screen. All geometry is CSS: no
+     script measures or moves the lens. A mask hides the middle: only
+     the top band (the title) and the bottom corners show. The bottom
+     corner patches are placed at the frame position the screen's
+     bottom corners reach when locked, so they arrive with the scroll
+     and land exactly. Behind the content, so markings never cross
+     the photos. The rings turn as you scroll.
      Tune: --ghost (lines), --ghost-red (ring), --title-a (the title).
      ?ghost=boost previews it stronger, ?ghost=quiet fainter. */
   :root { --D: clamp(1100px, 164vmax, 2400px); --title-y: 56px; }
   #ghost-lens {
-    position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+    position: sticky; z-index: 0; pointer-events: none; overflow: hidden;
+    height: calc(50vh + var(--title-y) + var(--D) * 0.378);
+    margin-bottom: calc(-50vh - var(--title-y) - var(--D) * 0.378);
+    top: calc(50vh - var(--title-y) - var(--D) * 0.378);
     color: rgb(255 255 255 / var(--ghost, 0.2));
     --red: rgb(200 32 42 / var(--ghost-red, 0.5));
     -webkit-mask-image:
-      linear-gradient(to bottom, #000 0, #000 170px, transparent 300px),
-      radial-gradient(ellipse 34% 30% at 0 0, #000 25%, transparent 100%),
-      radial-gradient(ellipse 34% 30% at 100% 0, #000 25%, transparent 100%),
-      radial-gradient(ellipse 34% 30% at 0 100%, #000 25%, transparent 100%),
-      radial-gradient(ellipse 34% 30% at 100% 100%, #000 25%, transparent 100%);
+      linear-gradient(to bottom, #000 0, #000 calc(170px + var(--title-y) + var(--D) * 0.378 - 50vh), transparent calc(300px + var(--title-y) + var(--D) * 0.378 - 50vh)),
+      radial-gradient(ellipse 34% 30% at 0 calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 25%, transparent 100%),
+      radial-gradient(ellipse 34% 30% at 100% calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 25%, transparent 100%);
     mask-image:
-      linear-gradient(to bottom, #000 0, #000 170px, transparent 300px),
-      radial-gradient(ellipse 34% 30% at 0 0, #000 25%, transparent 100%),
-      radial-gradient(ellipse 34% 30% at 100% 0, #000 25%, transparent 100%),
-      radial-gradient(ellipse 34% 30% at 0 100%, #000 25%, transparent 100%),
-      radial-gradient(ellipse 34% 30% at 100% 100%, #000 25%, transparent 100%);
+      linear-gradient(to bottom, #000 0, #000 calc(170px + var(--title-y) + var(--D) * 0.378 - 50vh), transparent calc(300px + var(--title-y) + var(--D) * 0.378 - 50vh)),
+      radial-gradient(ellipse 34% 30% at 0 calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 25%, transparent 100%),
+      radial-gradient(ellipse 34% 30% at 100% calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 25%, transparent 100%);
   }
   @media (max-width: 700px) {
     #ghost-lens {
       -webkit-mask-image:
-        linear-gradient(to bottom, #000 0, #000 170px, transparent 300px),
-        radial-gradient(ellipse 46% 22% at 0 0, #000 25%, transparent 100%),
-        radial-gradient(ellipse 46% 22% at 100% 0, #000 25%, transparent 100%),
-        radial-gradient(ellipse 46% 22% at 0 100%, #000 25%, transparent 100%),
-        radial-gradient(ellipse 46% 22% at 100% 100%, #000 25%, transparent 100%);
+        linear-gradient(to bottom, #000 0, #000 calc(170px + var(--title-y) + var(--D) * 0.378 - 50vh), transparent calc(300px + var(--title-y) + var(--D) * 0.378 - 50vh)),
+        radial-gradient(ellipse 46% 22% at 0 calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 25%, transparent 100%),
+        radial-gradient(ellipse 46% 22% at 100% calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 25%, transparent 100%);
       mask-image:
-        linear-gradient(to bottom, #000 0, #000 170px, transparent 300px),
-        radial-gradient(ellipse 46% 22% at 0 0, #000 25%, transparent 100%),
-        radial-gradient(ellipse 46% 22% at 100% 0, #000 25%, transparent 100%),
-        radial-gradient(ellipse 46% 22% at 0 100%, #000 25%, transparent 100%),
-        radial-gradient(ellipse 46% 22% at 100% 100%, #000 25%, transparent 100%);
+        linear-gradient(to bottom, #000 0, #000 calc(170px + var(--title-y) + var(--D) * 0.378 - 50vh), transparent calc(300px + var(--title-y) + var(--D) * 0.378 - 50vh)),
+        radial-gradient(ellipse 46% 22% at 0 calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 25%, transparent 100%),
+        radial-gradient(ellipse 46% 22% at 100% calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 25%, transparent 100%);
     }
   }
   #ghost-lens .gl-disc {
     position: absolute; left: 50%; width: var(--D); height: var(--D);
     top: calc(var(--title-y) - var(--D) * 0.122);
     transform: translate(-50%, 0);
-    transition: transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
-    will-change: transform;
   }
   #ghost-lens svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
   #ghost-lens text {
@@ -460,6 +456,7 @@
   /* No scroll hairline on phones (John, 19 Dec 2026). */
   @media (max-width: 700px) { #scroll-line { display: none; } }
 </style>
+
 
 
 <style>
@@ -2117,7 +2114,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v8): ONE lens. Draws the lens as SVG in a fixed frame.
+  // Ghost lens (v9): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2229,32 +2226,15 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
         stroke: 'currentColor', 'stroke-width': 1 }, iris);
     }
 
-    // Scroll. Once the page has scrolled a little, the disc glides up
-    // (CSS transition) and locks with its centre at the middle of the
-    // frame; scroll back to the top and it glides back down. The lock
-    // distance is measured against the frame's own height, so the
-    // corners line up top and bottom. The rings turn as you scroll.
-    // Static for reduced motion.
+    // Scroll: turn the rings a little. The lens itself is moved by
+    // the page (CSS sticky); no script positioning. Static for
+    // reduced motion.
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
-    var RISE = 0, locked = false;
-    function measure() {
-      var D = disc.offsetWidth || 0;
-      var titleY = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--title-y')) || 56;
-      // Disc centre at rest = titleY + (0.5 - 0.122) * D from the frame top.
-      RISE = Math.max(0, titleY + 0.378 * D - host.clientHeight / 2);
-    }
-    function setDisc() {
-      disc.style.transform = 'translate(-50%, ' + (locked ? -RISE : 0).toFixed(1) + 'px)';
-    }
-    measure(); setDisc();
-    window.addEventListener('resize', function () { measure(); setDisc(); });
     var queued = false;
     function apply() {
       queued = false;
       var y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
-      if (!locked && y > 60) { locked = true; setDisc(); }
-      else if (locked && y < 10) { locked = false; setDisc(); }
       focus.style.transform = 'rotate(' + (y * 0.02).toFixed(3) + 'deg)';
       iris.style.transform = 'rotate(' + (-y * 0.03).toFixed(3) + 'deg)';
     }
@@ -2264,6 +2244,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     apply();
   })();
 </script>
+
 
 
 <script>
