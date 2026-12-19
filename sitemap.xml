@@ -153,16 +153,16 @@
       <image:geo_location>Mexico</image:geo_location>
     </image:image>
     <image:image>
-      <image:loc>https://johnwenman.com/keanu-brawn.jpg</image:loc>
-      <image:title>Keanu Reeves and the Brawn</image:title>
-      <image:caption>Keanu Reeves standing beside the Brawn GP Formula 1 car</image:caption>
-      <image:geo_location>Brackley, Northamptonshire, England</image:geo_location>
-    </image:image>
-    <image:image>
       <image:loc>https://johnwenman.com/donkey-blocking-road.jpg</image:loc>
       <image:title>Donkey Blocking the Road</image:title>
       <image:caption>A donkey standing in the middle of a road facing the camera, its long shadow on the tarmac</image:caption>
       <image:geo_location>New Forest, England</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/soho-neon.jpg</image:loc>
+      <image:title>Soho neon</image:title>
+      <image:caption>Neon shopfront with Adult Video and Peep Show signs in Soho</image:caption>
+      <image:geo_location>London, England</image:geo_location>
     </image:image>
     <image:image>
       <image:loc>https://johnwenman.com/valley-viewpoint.jpg</image:loc>
@@ -171,10 +171,10 @@
       <image:geo_location>Kirkuk, Iraq</image:geo_location>
     </image:image>
     <image:image>
-      <image:loc>https://johnwenman.com/soho-neon.jpg</image:loc>
-      <image:title>Soho neon</image:title>
-      <image:caption>Neon shopfront with Adult Video and Peep Show signs in Soho</image:caption>
-      <image:geo_location>London, England</image:geo_location>
+      <image:loc>https://johnwenman.com/keanu-brawn.jpg</image:loc>
+      <image:title>Keanu Reeves and the Brawn</image:title>
+      <image:caption>Keanu Reeves standing beside the Brawn GP Formula 1 car</image:caption>
+      <image:geo_location>Brackley, Northamptonshire, England</image:geo_location>
     </image:image>
     <image:image>
       <image:loc>https://johnwenman.com/forbidden-city-roofs.jpg</image:loc>
@@ -1647,12 +1647,6 @@
       <image:geo_location>Xi'an, China</image:geo_location>
     </image:image>
     <image:image>
-      <image:loc>https://johnwenman.com/brawn-corridor.jpg</image:loc>
-      <image:title>Brawn in the Corridor</image:title>
-      <image:caption>A Brawn GP Formula 1 car seen from behind, silhouetted in a corridor at Brackley, two mechanics leaning over it</image:caption>
-      <image:geo_location>Brackley, Northamptonshire, England</image:geo_location>
-    </image:image>
-    <image:image>
       <image:loc>https://johnwenman.com/hoi-an-riverbank.jpg</image:loc>
       <image:title>Washing up at the riverbank</image:title>
       <image:caption>A person crouching to wash dishes at the Thu Bon riverbank, Hoi An</image:caption>
@@ -1747,12 +1741,6 @@
       <image:title>Jenson Button at Silverstone</image:title>
       <image:caption>Jenson Button standing beside a Brawn GP Formula 1 car on the track at Silverstone</image:caption>
       <image:geo_location>Silverstone, England</image:geo_location>
-    </image:image>
-    <image:image>
-      <image:loc>https://johnwenman.com/silverstone-f1-display.jpg</image:loc>
-      <image:title>Keanu Reeves in the Workshop</image:title>
-      <image:caption>A wide view of the Brawn GP Formula 1 car in the workshop at Brackley, with Keanu Reeves standing beside it</image:caption>
-      <image:geo_location>Brackley, Northamptonshire, England</image:geo_location>
     </image:image>
     <image:image>
       <image:loc>https://johnwenman.com/cabaret-gorilla.jpg</image:loc>
@@ -2121,12 +2109,6 @@
       <image:geo_location>Mandalay, Myanmar</image:geo_location>
     </image:image>
     <image:image>
-      <image:loc>https://johnwenman.com/brawn-side-on.jpg</image:loc>
-      <image:title>Brawn, Side On</image:title>
-      <image:caption>A Brawn GP Formula 1 car seen from the side on a display plinth</image:caption>
-      <image:geo_location>ExCeL London, England</image:geo_location>
-    </image:image>
-    <image:image>
       <image:loc>https://johnwenman.com/fountain-square.jpg</image:loc>
       <image:title>Fountain Square</image:title>
       <image:caption>A fountain and clock tower with crowds in the square at dusk</image:caption>
@@ -2430,78 +2412,6 @@
       <image:loc>https://johnwenman.com/bagan-puppy.jpg</image:loc>
       <image:title>Sleeping Puppy</image:title>
       <image:caption>A puppy asleep curled against a temple wall</image:caption>
-      <image:geo_location>Bagan, Myanmar</image:geo_location>
-    </image:image>
-    <image:image>
-      <image:loc>https://johnwenman.com/shwezigon-pagoda.jpg</image:loc>
-      <image:title>Shwezigon Pagoda</image:title>
-      <image:caption>The golden Shwezigon Pagoda under a clear blue sky</image:caption>
-      <image:geo_location>Bagan, Myanmar</image:geo_location>
-    </image:image>
-    <image:image>
-      <image:loc>https://johnwenman.com/bagan-temple-trees.jpg</image:loc>
-      <image:title>Oo Yin Gyi Temple</image:title>
-      <image:caption>Oo Yin Gyi Temple seen through trees across dry ground from the Bagan to Nyaung U road (Temple 2097)</image:caption>
-      <image:geo_location>Bagan, Myanmar</image:geo_location>
-    </image:image>
-    <image:image>
-      <image:loc>https://johnwenman.com/ananda-standing-buddha.jpg</image:loc>
-      <image:title>Gautama Buddha, Ananda</image:title>
-      <image:caption>Gautama, the west-facing standing Buddha at Ananda Temple, hands raised in the abhaya gesture</image:caption>
-      <image:geo_location>Bagan, Myanmar</image:geo_location>
-    </image:image>
-    <image:image>
-      <image:loc>https://johnwenman.com/ananda-corridor.jpg</image:loc>
-      <image:title>Ananda Corridor</image:title>
-      <image:caption>A whitewashed arched corridor inside Ananda Temple, light at the far end</image:caption>
-      <image:geo_location>Bagan, Myanmar</image:geo_location>
-    </image:image>
-    <image:image>
-      <image:loc>https://johnwenman.com/ananda-temple-front.jpg</image:loc>
-      <image:title>Ananda Temple</image:title>
-      <image:caption>The white facade of Ananda Temple in late afternoon light</image:caption>
-      <image:geo_location>Bagan, Myanmar</image:geo_location>
-    </image:image>
-    <image:image>
-      <image:loc>https://johnwenman.com/bagan-golden-building.jpg</image:loc>
-      <image:title>Bagan Golden Palace</image:title>
-      <image:caption>A gilded building of the Bagan Golden Palace, the modern reconstruction of King Anawrahta's palace in Old Bagan</image:caption>
-      <image:geo_location>Bagan, Myanmar</image:geo_location>
-    </image:image>
-    <image:image>
-      <image:loc>https://johnwenman.com/bagan-golden-entrance.jpg</image:loc>
-      <image:title>The Golden Entrance</image:title>
-      <image:caption>A gilded entrance pavilion with carved roofs and a staircase</image:caption>
-      <image:geo_location>Bagan, Myanmar</image:geo_location>
-    </image:image>
-    <image:image>
-      <image:loc>https://johnwenman.com/bagan-temple-at-dusk.jpg</image:loc>
-      <image:title>Thatbyinnyu Temple</image:title>
-      <image:caption>Thatbyinnyu Temple seen from the west at sunset, the tallest temple in Bagan</image:caption>
-      <image:geo_location>Bagan, Myanmar</image:geo_location>
-    </image:image>
-    <image:image>
-      <image:loc>https://johnwenman.com/bagan-small-temple.jpg</image:loc>
-      <image:title>Pahtothamya</image:title>
-      <image:caption>Pahtothamya, a small early temple in Old Bagan, seen from the front</image:caption>
-      <image:geo_location>Bagan, Myanmar</image:geo_location>
-    </image:image>
-    <image:image>
-      <image:loc>https://johnwenman.com/bagan-brick-temple.jpg</image:loc>
-      <image:title>Pahtothamya</image:title>
-      <image:caption>The side wall of Pahtothamya, an early temple in Old Bagan</image:caption>
-      <image:geo_location>Bagan, Myanmar</image:geo_location>
-    </image:image>
-    <image:image>
-      <image:loc>https://johnwenman.com/bagan-golden-spire.jpg</image:loc>
-      <image:title>Gawdawpalin Temple</image:title>
-      <image:caption>Gawdawpalin Temple in Old Bagan, its tall stupa topped with gold</image:caption>
-      <image:geo_location>Bagan, Myanmar</image:geo_location>
-    </image:image>
-    <image:image>
-      <image:loc>https://johnwenman.com/bagan-temple-doorway.jpg</image:loc>
-      <image:title>Gawdawpalin Temple Doorway</image:title>
-      <image:caption>The ornate carved doorway of Gawdawpalin Temple in Old Bagan</image:caption>
       <image:geo_location>Bagan, Myanmar</image:geo_location>
     </image:image>
     <image:image>
@@ -3531,30 +3441,6 @@
       <image:geo_location>London, England</image:geo_location>
     </image:image>
     <image:image>
-      <image:loc>https://johnwenman.com/london-eye.jpg</image:loc>
-      <image:title>London Eye</image:title>
-      <image:caption>The London Eye across the Thames on a grey December day</image:caption>
-      <image:geo_location>London, England</image:geo_location>
-    </image:image>
-    <image:image>
-      <image:loc>https://johnwenman.com/horse-guards.jpg</image:loc>
-      <image:title>Horse Guards</image:title>
-      <image:caption>A mounted Life Guards trooper on duty at Horse Guards, Whitehall</image:caption>
-      <image:geo_location>London, England</image:geo_location>
-    </image:image>
-    <image:image>
-      <image:loc>https://johnwenman.com/the-supreme-court.jpg</image:loc>
-      <image:title>The Supreme Court</image:title>
-      <image:caption>The Supreme Court on Parliament Square, with red paint thrown down its carved corner</image:caption>
-      <image:geo_location>London, England</image:geo_location>
-    </image:image>
-    <image:image>
-      <image:loc>https://johnwenman.com/westminster-abbey.jpg</image:loc>
-      <image:title>Westminster Abbey</image:title>
-      <image:caption>The west towers of Westminster Abbey on a wet December afternoon</image:caption>
-      <image:geo_location>London, England</image:geo_location>
-    </image:image>
-    <image:image>
       <image:loc>https://johnwenman.com/wat-phra-singh-monks.jpg</image:loc>
       <image:title>Monks by the Pond</image:title>
       <image:caption>Two monks in orange robes walking beside a pond at a temple</image:caption>
@@ -3601,6 +3487,102 @@
       <image:title>Dusk Skyline</image:title>
       <image:caption>The Bangkok skyline at dusk, one tower catching the last of the sun</image:caption>
       <image:geo_location>Bangkok, Thailand</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/shwezigon-pagoda.jpg</image:loc>
+      <image:title>Shwezigon Pagoda</image:title>
+      <image:caption>The golden Shwezigon Pagoda under a clear blue sky</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bagan-temple-trees.jpg</image:loc>
+      <image:title>Oo Yin Gyi Temple</image:title>
+      <image:caption>Oo Yin Gyi Temple seen through trees across dry ground from the Bagan to Nyaung U road (Temple 2097)</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/ananda-standing-buddha.jpg</image:loc>
+      <image:title>Gautama Buddha, Ananda</image:title>
+      <image:caption>Gautama, the west-facing standing Buddha at Ananda Temple, hands raised in the abhaya gesture</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/ananda-corridor.jpg</image:loc>
+      <image:title>Ananda Corridor</image:title>
+      <image:caption>A whitewashed arched corridor inside Ananda Temple, light at the far end</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/ananda-temple-front.jpg</image:loc>
+      <image:title>Ananda Temple</image:title>
+      <image:caption>The white facade of Ananda Temple in late afternoon light</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bagan-golden-building.jpg</image:loc>
+      <image:title>Bagan Golden Palace</image:title>
+      <image:caption>A gilded building of the Bagan Golden Palace, the modern reconstruction of King Anawrahta's palace in Old Bagan</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bagan-golden-entrance.jpg</image:loc>
+      <image:title>The Golden Entrance</image:title>
+      <image:caption>A gilded entrance pavilion with carved roofs and a staircase</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bagan-temple-at-dusk.jpg</image:loc>
+      <image:title>Thatbyinnyu Temple</image:title>
+      <image:caption>Thatbyinnyu Temple seen from the west at sunset, the tallest temple in Bagan</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bagan-small-temple.jpg</image:loc>
+      <image:title>Pahtothamya</image:title>
+      <image:caption>Pahtothamya, a small early temple in Old Bagan, seen from the front</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bagan-brick-temple.jpg</image:loc>
+      <image:title>Pahtothamya</image:title>
+      <image:caption>The side wall of Pahtothamya, an early temple in Old Bagan</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bagan-golden-spire.jpg</image:loc>
+      <image:title>Gawdawpalin Temple</image:title>
+      <image:caption>Gawdawpalin Temple in Old Bagan, its tall stupa topped with gold</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/bagan-temple-doorway.jpg</image:loc>
+      <image:title>Gawdawpalin Temple Doorway</image:title>
+      <image:caption>The ornate carved doorway of Gawdawpalin Temple in Old Bagan</image:caption>
+      <image:geo_location>Bagan, Myanmar</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/london-eye.jpg</image:loc>
+      <image:title>London Eye</image:title>
+      <image:caption>The London Eye across the Thames on a grey December day</image:caption>
+      <image:geo_location>London, England</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/horse-guards.jpg</image:loc>
+      <image:title>Horse Guards</image:title>
+      <image:caption>A mounted Life Guards trooper on duty at Horse Guards, Whitehall</image:caption>
+      <image:geo_location>London, England</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/the-supreme-court.jpg</image:loc>
+      <image:title>The Supreme Court</image:title>
+      <image:caption>The Supreme Court on Parliament Square, with red paint thrown down its carved corner</image:caption>
+      <image:geo_location>London, England</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/westminster-abbey.jpg</image:loc>
+      <image:title>Westminster Abbey</image:title>
+      <image:caption>The west towers of Westminster Abbey on a wet December afternoon</image:caption>
+      <image:geo_location>London, England</image:geo_location>
     </image:image>
   </url>
 </urlset>
