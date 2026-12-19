@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v41 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+  /* Ghost lens, v42 (19 Dec 2026, Muse). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -2124,7 +2124,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v41): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v42): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2224,8 +2224,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       var p1 = pt(398, a1), p2 = pt(398, a2);
       el('path', { d: 'M ' + p1[0] + ' ' + p1[1] + ' A 398 398 0 0 1 ' + p2[0] + ' ' + p2[1], fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 6, 'stroke-opacity': op }, body);
     }
-    redArc(-60, 60, 1);
-    for (var ra = 60; ra < 80; ra++) { var ro = 0.85 * Math.pow(1 - (ra - 60) / 20, 1.5); redArc(ra, ra + 1, ro); redArc(-ra - 1, -ra, ro); }
+    el('circle', { cx: 500, cy: 500, r: 398, fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 6, 'stroke-opacity': 1 }, body);
     circle(body, 398, 1.6);
     circle(body, 388, 1);
     circle(body, 356, 1);
