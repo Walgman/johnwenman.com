@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v52 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
+  /* Ghost lens, v53 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -2164,7 +2164,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v52): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v53): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2412,8 +2412,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       // is locked at the middle of the screen. Pivot is P below the nav's top.
       gnMax = 0;
       if (!gnav) return;
-      // No phone shortcut: the formula below runs for the phone too,
-      // and at phone sizes it gives 0 — the words hold on the ring.
+      if (window.innerWidth <= 700) { gnMax = 90; return; }
       var P = disc.offsetWidth * 0.346 + 14, hw = gnav.offsetWidth / 2, H = gnav.offsetHeight + 30;
       for (var d = 0; d < 80; d += 0.25) {
         var t = d * Math.PI / 180;
