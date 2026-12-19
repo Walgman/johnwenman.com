@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v29 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+  /* Ghost lens, v30 (19 Dec 2026, Muse). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -410,21 +410,12 @@
     height: calc(50vh + var(--title-y) + var(--D) * 0.378);
     margin-bottom: calc(-50vh - var(--title-y) - var(--D) * 0.378);
     top: calc(50vh - var(--title-y) - var(--D) * 0.378);
-    color: rgb(255 255 255 / var(--ghost, 0.2));
+    color: rgb(255 255 255 / var(--ghost, 0.24));
     --red: rgb(200 32 42 / var(--ghost-red, 0.5));
-    -webkit-mask-image:
-      linear-gradient(to bottom, #000 0, #000 calc(var(--title-y) + var(--D) * 0.378 - 50vh), transparent calc(170px + var(--title-y) + var(--D) * 0.378 - 50vh)),
-      radial-gradient(ellipse 20% 10% at 0 calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 45%, transparent 92%),
-      radial-gradient(ellipse 20% 10% at 100% calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 45%, transparent 92%);
-    mask-image:
-      linear-gradient(to bottom, #000 0, #000 calc(var(--title-y) + var(--D) * 0.378 - 50vh), transparent calc(170px + var(--title-y) + var(--D) * 0.378 - 50vh)),
-      radial-gradient(ellipse 20% 10% at 0 calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 45%, transparent 92%),
-      radial-gradient(ellipse 20% 10% at 100% calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 45%, transparent 92%);
   }
   @media (max-width: 700px) {
     :root { --D: clamp(1100px, 146vmax, 2400px); }
-    /* Phones keep the open lens of John's screenshots: no mask, and
-       the brighter markings. The matte above is desktop-only. */
+    /* Phones: no mask, and the brighter markings. */
     #ghost-lens { -webkit-mask-image: none; mask-image: none; --ghost: 0.24; }
   }
   #ghost-lens .gl-disc {
@@ -2082,7 +2073,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v29): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v30): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2168,13 +2159,13 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     // face at medium weight, like an old Nikon's barrel — no filters.
     circle(body, 497, 2.2);
     circle(body, 482, 1.2);
-    // The red ring on the outer barrel (John, 19 Dec 2026): the top
-    // arc of the 398 ring, crowning the title at the start. Drawn as
-    // an arc, not a full circle, so once the lens has risen into its
-    // lock the red has left the screen entirely — no red anywhere
-    // in the scroll view, on phone or desktop.
-    var ra = pt(398, -105), rb = pt(398, 105);
-    el('path', { d: 'M ' + ra[0] + ' ' + ra[1] + ' A 398 398 0 1 1 ' + rb[0] + ' ' + rb[1], fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 6 }, body);
+    // The red ring (John, 19 Dec 2026): back at its original
+    // scale — the 348 ring, just inside the title, with black
+    // space above it at the top of the page. Drawn as the top
+    // arc only, so once the lens has risen into its lock the red
+    // has left the screen entirely — no red in the scroll view.
+    var ra = pt(348, -50), rb = pt(348, 50);
+    el('path', { d: 'M ' + ra[0] + ' ' + ra[1] + ' A 348 348 0 0 1 ' + rb[0] + ' ' + rb[1], fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 6 }, body);
     circle(body, 398, 1.6);
     circle(body, 388, 1);
     circle(body, 356, 1);
