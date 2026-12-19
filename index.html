@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v40 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+  /* Ghost lens, v41 (19 Dec 2026, Muse). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -476,15 +476,12 @@
      row's centre, baseline on the 0.313 ring) and the nav's real
      layout (24 px flex gaps). Plain HTML and CSS only, so every
      browser renders the same thing. The current view gets a
-     short curved line under its word. Below desktop width none
-     of this applies. */
+     Below desktop width none of this applies. */
   @media (min-width: 701px) {
     header nav a.arcw { letter-spacing: 0; position: relative; border-bottom-color: transparent; }
     header nav a.arcw:hover { border-bottom-color: transparent; }
     header nav a.arcw .al { display: inline-block; margin-right: 4.5px; transform: translateY(var(--dy, 0)) rotate(var(--rot, 0)); }
     header nav .sep .al { display: inline-block; transform: translateY(var(--dy, 0)) rotate(var(--rot, 0)); }
-    header nav a.arcw .arc-u { display: none; position: absolute; left: 50%; top: calc(100% + 1px); overflow: visible; pointer-events: none; }
-    header nav a.arcw.on .arc-u { display: block; }
     #search-toggle { transform: translateY(var(--dy, 0)); }
   }
   /* Page content sits above the lens. */
@@ -503,7 +500,7 @@
 <header id="top">
   <h1 class="sr-only">crushed blacks</h1>
   <nav>
-    <a href="#photos" id="nav-images" class="arcw on"><span class="al" style="--dy:25.4px;--rot:-14.9deg">I</span><span class="al" style="--dy:22.1px;--rot:-13.9deg">m</span><span class="al" style="--dy:18.4px;--rot:-12.7deg">a</span><span class="al" style="--dy:15.2px;--rot:-11.5deg">g</span><span class="al" style="--dy:12.4px;--rot:-10.4deg">e</span><span class="al" style="--dy:10.0px;--rot:-9.4deg">s</span><svg class="arc-u" width="88" height="12" viewBox="0 0 88 12" aria-hidden="true" style="transform: translateX(-50%) translateY(18.6px) rotate(-12.1deg)"><path d="M 1 2 Q 43.8 4.5 87 2" fill="none" stroke="rgb(245 244 240 / 0.92)" stroke-width="1.5"/></svg></a><span class="sep" aria-hidden="true"><span class="al" style="--dy:5.1px;--rot:-6.7deg">&middot;</span></span><a href="#videos" id="nav-videos" class="arcw"><span class="al" style="--dy:2.1px;--rot:-4.3deg">V</span><span class="al" style="--dy:1.3px;--rot:-3.4deg">i</span><span class="al" style="--dy:0.7px;--rot:-2.5deg">d</span><span class="al" style="--dy:0.2px;--rot:-1.4deg">e</span><span class="al" style="--dy:0.0px;--rot:-0.3deg">o</span><span class="al" style="--dy:0.1px;--rot:0.8deg">s</span><svg class="arc-u" width="87" height="12" viewBox="0 0 87 12" aria-hidden="true" style="transform: translateX(-50%) translateY(2.4px) rotate(-1.8deg)"><path d="M 1 2 Q 43.3 4.5 86 2" fill="none" stroke="rgb(245 244 240 / 0.92)" stroke-width="1.5"/></svg></a><span class="sep" aria-hidden="true"><span class="al" style="--dy:1.4px;--rot:3.5deg">&middot;</span></span><a href="#map" id="nav-map" class="arcw"><span class="al" style="--dy:4.1px;--rot:6.0deg">M</span><span class="al" style="--dy:5.9px;--rot:7.2deg">a</span><span class="al" style="--dy:7.8px;--rot:8.3deg">p</span><svg class="arc-u" width="52" height="12" viewBox="0 0 52 12" aria-hidden="true" style="transform: translateX(-50%) translateY(7.7px) rotate(7.1deg)"><path d="M 1 2 Q 25.8 2.9 51 2" fill="none" stroke="rgb(245 244 240 / 0.92)" stroke-width="1.5"/></svg></a>
+    <a href="#photos" id="nav-images" class="arcw on"><span class="al" style="--dy:25.4px;--rot:-14.9deg">I</span><span class="al" style="--dy:22.1px;--rot:-13.9deg">m</span><span class="al" style="--dy:18.4px;--rot:-12.7deg">a</span><span class="al" style="--dy:15.2px;--rot:-11.5deg">g</span><span class="al" style="--dy:12.4px;--rot:-10.4deg">e</span><span class="al" style="--dy:10.0px;--rot:-9.4deg">s</span></a><span class="sep" aria-hidden="true"><span class="al" style="--dy:5.1px;--rot:-6.7deg">&middot;</span></span><a href="#videos" id="nav-videos" class="arcw"><span class="al" style="--dy:2.1px;--rot:-4.3deg">V</span><span class="al" style="--dy:1.3px;--rot:-3.4deg">i</span><span class="al" style="--dy:0.7px;--rot:-2.5deg">d</span><span class="al" style="--dy:0.2px;--rot:-1.4deg">e</span><span class="al" style="--dy:0.0px;--rot:-0.3deg">o</span><span class="al" style="--dy:0.1px;--rot:0.8deg">s</span></a><span class="sep" aria-hidden="true"><span class="al" style="--dy:1.4px;--rot:3.5deg">&middot;</span></span><a href="#map" id="nav-map" class="arcw"><span class="al" style="--dy:4.1px;--rot:6.0deg">M</span><span class="al" style="--dy:5.9px;--rot:7.2deg">a</span><span class="al" style="--dy:7.8px;--rot:8.3deg">p</span></a>
   <button type="button" id="search-toggle" style="--dy:23.5px" aria-label="Search" aria-expanded="false" aria-controls="search"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   </nav>
 </header>
@@ -2127,7 +2124,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v40): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v41): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2227,8 +2224,8 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       var p1 = pt(398, a1), p2 = pt(398, a2);
       el('path', { d: 'M ' + p1[0] + ' ' + p1[1] + ' A 398 398 0 0 1 ' + p2[0] + ' ' + p2[1], fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 6, 'stroke-opacity': op }, body);
     }
-    redArc(-50, 50, 1);
-    for (var ra = 50; ra < 66; ra++) { var ro = 0.85 * Math.pow(1 - (ra - 50) / 16, 1.6); redArc(ra, ra + 1, ro); redArc(-ra - 1, -ra, ro); }
+    redArc(-60, 60, 1);
+    for (var ra = 60; ra < 80; ra++) { var ro = 0.85 * Math.pow(1 - (ra - 60) / 20, 1.5); redArc(ra, ra + 1, ro); redArc(-ra - 1, -ra, ro); }
     circle(body, 398, 1.6);
     circle(body, 388, 1);
     circle(body, 356, 1);
