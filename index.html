@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v24 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+  /* Ghost lens, v26 (19 Dec 2026, Muse). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -413,18 +413,8 @@
     color: rgb(255 255 255 / var(--ghost, 0.24));
   }
   @media (max-width: 700px) {
-    :root { --D: clamp(1100px, 139vmax, 2400px); }
-    /* Phones: the sticky ride proved unreliable (the lens kept sliding
-       instead of locking), so here the lens is pinned to the screen
-       itself: fixed, title at the top, and sized so the f-stop band
-       dips just below the bottom edge, either side of Safari's pill.
-       It cannot drift. */
-    #ghost-lens {
-      position: fixed; top: 0; right: 0; bottom: 0; left: 0;
-      height: auto; margin-bottom: 0;
-    }
-    /* The outermost ring (r=497, its top 0.003D into the disc) sits
-       10px below the top of the screen. */
+    :root { --D: clamp(1100px, 146vmax, 2400px); }
+  }
     #ghost-lens .gl-disc { top: calc(10px - var(--D) * 0.003); }
   }
   #ghost-lens .gl-disc {
@@ -2082,7 +2072,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v24): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v26): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2149,7 +2139,6 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     arcText(body, 'gl-title', 366, 0, 90, name, 17, 5, 'gl-title');
     arcText(body, 'gl-spec-l', 366, -42, 15, '35 MM', 11, 3.4);
     arcText(body, 'gl-spec-r', 366, 42, 15, '1:1.4', 11, 3.4);
-    var words = body.querySelectorAll('text');   // title + the two specs
 
     // Layer 2: focus ring with a distance scale.
     var focus = layer();
@@ -2178,8 +2167,6 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       var y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
       focus.style.transform = 'rotate(' + (y * 0.02).toFixed(3) + 'deg)';
       iris.style.transform = 'rotate(' + (-y * 0.03).toFixed(3) + 'deg)';
-      var wo = Math.max(0, 1 - y / 220);   // the engraved words are only for the very start
-      for (var w = 0; w < words.length; w++) words[w].style.opacity = wo.toFixed(3);
     }
     window.addEventListener('scroll', function () {
       if (!queued) { queued = true; requestAnimationFrame(apply); }
