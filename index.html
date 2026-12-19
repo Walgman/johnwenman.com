@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v48 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
+  /* Ghost lens, v49 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -2164,7 +2164,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v48): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v49): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2203,20 +2203,14 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       // ticks and the f-stop numbers at the top and the bottom of the
       // screen. D is at least 1.45x the screen height, and always enough
       // for the red ring (0.398 D) to clear the screen's corners.
-      // Full screen height (19 Dec 2026): iPhone Safari lets the page run
-      // under its floating bottom toolbar, but innerHeight stops above it,
-      // so a lens sized and clipped to innerHeight ended short of the
-      // photos. The lens now takes the large-viewport / screen height
-      // (never more than 160px past innerHeight), so its markings run to
-      // the real bottom of the screen and the lock sits at the true middle.
+      // H is the layout viewport (innerHeight): the height the sticky
+      // frame actually resolves against. Sizing from the full screen
+      // height (100lvh / screen.height, tried in v47) overshoots it in
+      // Safari by the toolbar difference, which pushed the locked
+      // centre that much too low and the whole bottom band off the
+      // screen (John's screenshot, 19 Dec 2026: top band in place,
+      // nothing at the bottom).
       var Hi = window.innerHeight, W = window.innerWidth, H = Hi;
-      var probe = document.createElement('div');
-      probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';
-      document.body.appendChild(probe);
-      var big = probe.offsetHeight;
-      document.body.removeChild(probe);
-      if (window.screen && screen.width <= 700) big = Math.max(big, screen.height || 0);
-      if (big > Hi) H = Math.min(big, Hi + 160);
       var D = Math.round(Math.max(1.45 * H, (Math.hypot(W, H) / 2 + 14) / 0.398));
       var rest = Math.round(0.035 * H + 0.398 * D), lock = Math.round(0.50 * H), fh = H + rest - lock;
       // The nav keeps exactly the place it had: the spacer was sized from the old lens (1.178 x innerHeight).
@@ -2225,10 +2219,26 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       // band between the 0.356 and 0.336 rings (0.346 D above the lens centre);
       // the top gap is trimmed by `cut` so the chips stay near the nav.
       var cut = 24, navTop = (rest - 0.346 * D) - ((spacer - cut) + 28);
+      // Seat the words on the ring by measurement, not by the estimate
+      // above (19 Dec 2026): the estimate left them floating above the
+      // band on John's phone, clear of the ring they belong on. Measure
+      // the nav's centre line with no top offset applied, set `top` by
+      // the exact difference, and put the scroll-rotation pivot on the
+      // lens centre itself, so the words stay locked to the ring.
+      var navEl = document.querySelector('header nav');
+      var oy = null;
+      if (navEl) {
+        var svT = navEl.style.top, svTr = navEl.style.transform;
+        navEl.style.top = '0px'; navEl.style.transform = 'none';
+        var r0 = navEl.getBoundingClientRect(), sY = window.scrollY || 0;
+        navTop = Math.round((rest - 0.346 * D - sY) - (r0.top + r0.height / 2));
+        oy = (rest - sY) - (r0.top + navTop);
+        navEl.style.top = svT; navEl.style.transform = svTr;
+      }
       glStyle.textContent =
         ':root{--D:' + D + 'px}' +
         '#top-spacer{height:' + (spacer - cut).toFixed(2) + 'px}' +
-        'header nav{top:' + navTop.toFixed(2) + 'px}' +
+        'header nav{top:' + navTop.toFixed(2) + 'px' + (oy === null ? '' : ';transform-origin:var(--gn-ox, 50%) ' + oy.toFixed(2) + 'px') + '}' +
         '#ghost-lens{height:' + fh + 'px;margin-bottom:' + (-fh) + 'px;top:' + (lock - rest) + 'px}' +
         '#ghost-lens .gl-disc{top:' + Math.round(rest - D / 2) + 'px}';
     }
