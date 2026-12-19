@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v16 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+  /* Ghost lens, v17 (19 Dec 2026, Muse). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -411,7 +411,6 @@
     margin-bottom: calc(-50vh - var(--title-y) - var(--D) * 0.378);
     top: calc(50vh - var(--title-y) - var(--D) * 0.378);
     color: rgb(255 255 255 / var(--ghost, 0.2));
-    --red: rgb(200 32 42 / var(--ghost-red, 0.5));
     -webkit-mask-image:
       linear-gradient(to bottom, #000 0, #000 calc(var(--title-y) + var(--D) * 0.378 - 50vh), transparent calc(170px + var(--title-y) + var(--D) * 0.378 - 50vh)),
       radial-gradient(ellipse 20% 10% at 0 calc(100vh + var(--title-y) + var(--D) * 0.378 - 50vh), #000 45%, transparent 92%),
@@ -454,39 +453,13 @@
   header { background: none; }
   @media (max-width: 640px) { header { background: none; } }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  /* No scroll hairline on phones (John, 19 Dec 2026). */
-  @media (max-width: 700px) { #scroll-line { display: none; } }
 </style>
 
 
 
-<style>
-  /* Red hairline (19 Dec 2026): scroll progress in the emblem's red-ring
-     colour. On a laptop or desktop it is a 1px line along the top of the
-     window, growing left to right. On phones and tablets (narrow or touch
-     screens) a line at the top would cross the photos as they scroll up
-     under the status bar, so there it runs down the left edge instead,
-     in the empty margin beside the photos, growing downward. It sits
-     under the photo viewer (z-index 2000) and hides itself in views that
-     don't scroll, such as the map. */
-  #scroll-line {
-    position: fixed; top: 0; left: 0; width: 100%; height: 1px; z-index: 50;
-    background: var(--line-red, rgb(200 32 42 / 0.9));
-    transform: scaleX(var(--p, 0)); transform-origin: 0 50%;
-    opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
-  }
-  #scroll-line.on { opacity: 1; }
-  @media (max-width: 700px), (hover: none) and (pointer: coarse) {
-    #scroll-line {
-      top: 0; bottom: 0; width: 2px; height: auto;
-      transform: scaleY(var(--p, 0)); transform-origin: 50% 0;
-    }
-  }
-</style>
 </head>
 <body>
 <div id="ghost-lens" aria-hidden="true"></div>
-<div id="scroll-line" aria-hidden="true"></div>
 <div id="top-spacer" aria-hidden="true"></div>
 <header id="top">
   <h1 class="sr-only">crushed blacks</h1>
@@ -2115,7 +2088,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v16): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v17): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2176,7 +2149,6 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     circle(body, 398, 1.6);
     circle(body, 388, 1);
     circle(body, 356, 1);
-    circle(body, 348, 6, { style: 'stroke: var(--red)' });      // the red ring
     circle(body, 336, 1);
     // The title, engraved on the top of the barrel. It comes from the page
     // title, so a rename carries through. Lens specs flank it.
@@ -2221,31 +2193,6 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
 
 
 
-<script>
-  // Red hairline: scroll progress along the top edge of the window
-  // (left edge on phones and tablets, see the CSS).
-  (function () {
-    var line = document.getElementById('scroll-line');
-    if (!line) return;
-    var queued = false;
-    function apply() {
-      queued = false;
-      var de = document.documentElement;
-      var max = Math.max(de.scrollHeight, document.body.scrollHeight) - window.innerHeight;
-      var y = window.scrollY || de.scrollTop || 0;
-      if (max < 40) { line.classList.remove('on'); line.style.setProperty('--p', '0'); return; }
-      line.classList.add('on');
-      line.style.setProperty('--p', Math.min(1, Math.max(0, y / max)).toFixed(5));
-    }
-    function queue() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
-    window.addEventListener('scroll', queue, { passive: true });
-    window.addEventListener('resize', queue);
-    window.addEventListener('hashchange', queue);
-    // Page length changes when a filter, search or view changes.
-    if (window.ResizeObserver) new ResizeObserver(queue).observe(document.body);
-    apply();
-  })();
-</script>
 <script data-goatcounter="https://johnwenman.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 </body>
