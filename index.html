@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v10 (19 Dec 2026, Muse). ONE lens in a sticky frame at
+  /* Ghost lens, v11 (19 Dec 2026, Muse). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -2114,7 +2114,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v10): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v11): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2193,7 +2193,6 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     // Layer 3: aperture ring and iris blades, turning the other way.
     var iris = layer();
     circle(iris, 330, 1);
-    circle(iris, 282, 1);
     for (i = 0; i < 72; i++) tick(iris, 330, i % 2 ? 323 : 316, i * 5, 1);
     var stops = ['1.4', '2', '2.8', '4', '5.6', '8', '11', '16'];
     for (i = 0; i < stops.length; i++) label(iris, stops[i], 299, 22.5 + i * 45, 15, 1);   // offset so none starts behind the nav
