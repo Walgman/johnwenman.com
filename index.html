@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v55 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
+  /* Ghost lens, v56 (19 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -410,13 +410,13 @@
     height: calc(50vh + var(--title-y) + var(--D) * 0.378);
     margin-bottom: calc(-50vh - var(--title-y) - var(--D) * 0.378);
     top: calc(50vh - var(--title-y) - var(--D) * 0.378);
-    color: rgb(255 247 228 / var(--ghost, 0.24));   /* paint: a touch of cream, as on a real lens barrel */
-    --red: rgb(200 32 42 / var(--ghost-red, 0.5));
+    color: rgb(246 240 222 / var(--ghost, 0.82));   /* paint: bright cream on black, as in John's photograph */
+    --red: rgb(160 24 34 / var(--ghost-red, 1));
   }
   @media (max-width: 700px) {
     :root { --D: clamp(1100px, 146vmax, 2400px); }
     /* Phones: no mask, and the brighter markings. */
-    #ghost-lens { -webkit-mask-image: none; mask-image: none; --ghost: 0.24; }
+    #ghost-lens { -webkit-mask-image: none; mask-image: none; --ghost: 0.82; }
   }
   /* Desktop (John, 19 Dec 2026): the lens stays in the same
      place as it was — just nudged down a few points. And the
@@ -434,11 +434,11 @@
   #ghost-lens svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
   #ghost-lens text {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-weight: 500; fill: currentColor; stroke: none; text-transform: uppercase;
+    font-weight: 400; fill: currentColor; stroke: none; text-transform: uppercase;
   }
-  #ghost-lens text.gl-title { fill: rgb(245 244 240 / var(--title-a, 0.75)); font-weight: 500; }
-  html.ghost-boost #ghost-lens { --ghost: 0.32; --ghost-red: 0.85; }
-  html.ghost-quiet #ghost-lens { --ghost: 0.05; --ghost-red: 0.14; }
+  #ghost-lens text.gl-title { fill: rgb(247 245 238 / var(--title-a, 0.95)); font-weight: 400; }
+  html.ghost-boost #ghost-lens { --ghost: 1; --ghost-red: 1; }
+  html.ghost-quiet #ghost-lens { --ghost: 0.2; --ghost-red: 0.35; }
   /* Room at the top for the engraved title; the nav, chips and photos start below it. */
   #top-spacer { height: calc(var(--title-y) + var(--D) * 0.025 + 26px); }
   /* Desktop (John, 19 Dec 2026): the nav and chips bars sit one
@@ -496,15 +496,19 @@
      script turns the nav about the lens centre at the iris ring's own
      rate, so it rotates off to the left with the markings.
      Categories (the place chips): any second line is centred. */
-  /* Engraved lens marks: shadow wall, light lip, paint (see engrave() in the script). */
-  #ghost-lens .gl-sh { color: rgb(0 0 0 / 0.7); }
-  #ghost-lens .gl-hi { color: rgb(255 250 238 / calc(var(--ghost, 0.24) * var(--lip, 0.4))); }
-  #ghost-lens { --lip: 0.3; }
-  @media (max-width: 700px) { #ghost-lens { --lip: 0.5; } }
+  /* Look of John's photograph (19 Dec 2026): crisp bright cream paint on near-black
+     metal, no drop shadows. Rings are fine and quiet; the printing is what you read.
+     The old dark "groove wall" copy is off; only a hairline light lip remains. */
+  #ghost-lens .gl-sh { display: none; }
+  #ghost-lens .gl-hi { color: rgb(255 250 238 / calc(var(--ghost, 0.82) * var(--lip, 0.12))); }
+  #ghost-lens { --lip: 0.12; }
+  #ghost-lens .gl-ink circle, #ghost-lens .gl-ink line { stroke-opacity: 0.38; }
+  #ghost-lens .gl-cream { color: rgb(228 214 166 / var(--ghost, 0.82)); }
   #ghost-lens .gl-sh text.gl-title, #ghost-lens .gl-hi text.gl-title { fill: currentColor; }
-  /* The nav words and icon are engraved the same way. */
-  header nav a, header nav .sep { text-shadow: -0.6px -0.7px 0 rgb(0 0 0 / 0.9), 0.6px 0.7px 0 rgb(255 255 255 / 0.13); }
-  #search-toggle svg { filter: drop-shadow(-0.6px -0.7px 0 rgb(0 0 0 / 0.9)) drop-shadow(0.6px 0.7px 0 rgb(255 255 255 / 0.13)); }
+  /* The nav words and icon: same bright, flat paint. */
+  header nav a, header nav .sep { text-shadow: 0 0.6px 0 rgb(255 255 255 / 0.08); }
+  header nav a.arcw:not(.on) { color: rgb(232 226 210 / 0.74); }
+  #search-toggle svg { filter: drop-shadow(0 0.6px 0 rgb(255 255 255 / 0.08)); }
   /* Nav geometry shared by Mac and phone (centred on the lens axis). */
   header nav {
     width: fit-content; margin-left: auto; margin-right: auto; position: relative;
@@ -2160,7 +2164,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v55): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v56): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2288,7 +2292,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     // top-lit sheen on the barrel bands lets the dark edge read. No filters,
     // so it stays cheap to turn on a phone.
     // Groove offset in CSS px: finer on the Mac (it read too bold), a little stronger on a phone.
-    var eo = (window.innerWidth <= 700 ? 0.75 : 0.5) * 1000 / (disc.offsetWidth || 1000);
+    var eo = (window.innerWidth <= 700 ? 0.4 : 0.3) * 1000 / (disc.offsetWidth || 1000);
     function engrave(svg, ink, dx, dy) {
       var sh = ink.cloneNode(true), hi = ink.cloneNode(true), g, d, k;
       [sh, hi].forEach(function (g) {
@@ -2310,18 +2314,27 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     // charcoal gradient under the marks, not bare page black. The
     // middle stays empty; the metal is a ring only, behind the photos.
     var barrel = el('linearGradient', { id: 'gl-barrel', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 0, y2: 1000 }, defsB);
-    [[0, '#2e2e35'], [0.25, '#17171c'], [0.55, '#0f0f12'], [0.8, '#141419'], [1, '#222228']].forEach(function (s) {
+    [[0, '#15151a'], [0.25, '#0d0d10'], [0.55, '#08080a'], [0.8, '#0b0b0e'], [1, '#131318']].forEach(function (s) {
       el('stop', { offset: s[0], 'stop-color': s[1] }, barrel);
     });
     annulus(body, 292, 500, 'url(#gl-barrel)').setAttribute('fill-opacity', 0.94);
     var sheen = el('linearGradient', { id: 'gl-sheen', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 0, y2: 1000 }, defsB);
-    [[0, 0.11], [0.3, 0.06], [0.55, 0.02], [0.8, 0.015], [1, 0.04]].forEach(function (s) {
+    [[0, 0.05], [0.3, 0.03], [0.55, 0.012], [0.8, 0.008], [1, 0.02]].forEach(function (s) {
       el('stop', { offset: s[0], 'stop-color': '#fff', 'stop-opacity': s[1] }, sheen);
     });
     annulus(body, 336, 398, 'url(#gl-sheen)');
     annulus(body, 288, 334, 'url(#gl-sheen)');   // aperture ring band
     annulus(body, 402, 478, 'url(#gl-sheen)');
     annulus(body, 482, 500, 'url(#gl-sheen)');
+    // Glossy ring edges, lit from the top left like the photograph: a thin
+    // bright line on each ring that fades round to nothing. Drawn in the fixed
+    // body, so the light stays put while the rings turn.
+    var spec = el('linearGradient', { id: 'gl-spec', gradientUnits: 'userSpaceOnUse', x1: 140, y1: 120, x2: 860, y2: 880 }, defsB);
+    [[0, 0.7], [0.16, 0.24], [0.4, 0.05], [0.7, 0], [1, 0.14]].forEach(function (s) {
+      el('stop', { offset: s[0], 'stop-color': '#fff', 'stop-opacity': s[1] }, spec);
+    });
+    var specG = el('g', { fill: 'none', stroke: 'url(#gl-spec)', 'stroke-width': 1.1 }, body);
+    [498, 484, 478, 402, 398, 388, 356, 336, 330, 292].forEach(function (r) { el('circle', { cx: C, cy: C, r: r }, specG); });
     var inkB = el('g', { 'class': 'gl-ink' }, body);
     // Lettering (19 Dec 2026): plain vector in a Helvetica engraving
     // face at medium weight, like an old Nikon's barrel — no filters.
@@ -2332,8 +2345,8 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     for (i = 0; i < 180; i++) tick(inkB, 499, 487, i * 2, 1.7);
     // Fine machined grooves inside the aperture ring, as in the
     // photograph: concentric turning marks on the metal.
-    for (i = 0; i < 11; i++) circle(inkB, 238 + i * 5, 0.7);
-    circle(inkB, 320, 0.7); circle(inkB, 326, 0.7);
+    for (i = 0; i < 11; i++) circle(inkB, 238 + i * 5, 0.7, { style: 'stroke-opacity:0.14' });
+    circle(inkB, 320, 0.7, { style: 'stroke-opacity:0.2' }); circle(inkB, 326, 0.7, { style: 'stroke-opacity:0.2' });
     // The red ring (John, 19 Dec 2026): on the 398 ring, above
     // the title — the way it is on the iPhone, whose lens he
     // likes as it stands. Drawn as the top arc only: a broad
@@ -2350,11 +2363,11 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     }
     // Glossy enamel red (John's photograph): a dark red edge under
     // the bright ring, and the glint along its top.
-    var redU = el('circle', { cx: 500, cy: 500, r: 398, fill: 'none', stroke: 'rgb(110 8 14 / 0.9)', 'stroke-width': 6.5 }, body);
-    var redC = el('circle', { cx: 500, cy: 500, r: 398, fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 4.5, 'stroke-opacity': 1 }, body);
+    var redU = el('circle', { cx: 500, cy: 500, r: 398, fill: 'none', stroke: 'rgb(0 0 0 / 0.85)', 'stroke-width': 8.5 }, body);
+    var redC = el('circle', { cx: 500, cy: 500, r: 398, fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 4.2, 'stroke-opacity': 1 }, body);
     // A thin glint along the top of the red ring, like light on enamel.
     var g1 = pt(396.2, -105), g2 = pt(396.2, 105);
-    var redG = el('path', { d: 'M ' + g1[0] + ' ' + g1[1] + ' A 396.2 396.2 0 1 1 ' + g2[0] + ' ' + g2[1], fill: 'none', stroke: 'rgb(255 190 190 / 0.3)', 'stroke-width': 1, 'stroke-linecap': 'round' }, body);
+    var redG = el('path', { d: 'M ' + g1[0] + ' ' + g1[1] + ' A 396.2 396.2 0 1 1 ' + g2[0] + ' ' + g2[1], fill: 'none', stroke: 'rgb(255 170 170 / 0.12)', 'stroke-width': 0.7, 'stroke-linecap': 'round' }, body);
     circle(inkB, 398, 1.6);
     circle(inkB, 388, 1);
     circle(inkB, 356, 1);
@@ -2379,14 +2392,14 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     engrave(focus, focusInk, eo, eo * 1.1);
 
     // Layer 3: aperture ring and iris blades, turning the other way.
-    var iris = layer(), irisInk = el('g', { 'class': 'gl-ink' }, iris);
+    var iris = layer(), irisInk = el('g', { 'class': 'gl-ink gl-cream' }, iris);
     circle(irisInk, 330, 1);
     for (i = 0; i < 72; i++) tick(irisInk, 330, i % 2 ? 323 : 316, i * 5, 1);
     // The aperture scale from John's photograph, corrected: the f/
     // values in proper order all the way round, infinity at the top,
     // no duplicates, nothing mirrored.
     var stops = ['\u221E', 'f/1.4', 'f/2', 'f/2.8', 'f/4', 'f/5.6', 'f/8', 'f/11', 'f/16', 'f/22'];
-    for (i = 0; i < stops.length; i++) label(irisInk, stops[i], 299, i * 36, 13.5, 1);
+    for (i = 0; i < stops.length; i++) { label(irisInk, stops[i], 299, i * 36, 13.5, 1); label(irisInk, '\u00B7', 299, i * 36 + 18, 13.5, 1); }   // dots between, as printed on the real ring
     engrave(iris, irisInk, eo, eo * 1.1);
 
     // Scroll: turn the rings a little. The lens itself is moved by
