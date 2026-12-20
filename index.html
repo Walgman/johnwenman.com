@@ -390,7 +390,7 @@
   }
 </style>
 <style>
-  /* Ghost lens, v60 (20 Dec 2026, Muse + Claude). ONE lens in a sticky frame at
+  /* Ghost lens, v42 (19 Dec 2026, Muse). ONE lens in a sticky frame at
      the top of the page, engraved title on its barrel. The frame is
      taller than the screen by exactly the travel distance, and its
      sticky top is set to minus that distance, so the lens scrolls up
@@ -410,7 +410,7 @@
     height: calc(50vh + var(--title-y) + var(--D) * 0.378);
     margin-bottom: calc(-50vh - var(--title-y) - var(--D) * 0.378);
     top: calc(50vh - var(--title-y) - var(--D) * 0.378);
-    color: rgb(255 247 228 / var(--ghost, 0.24));   /* paint: a touch of cream, as on a real lens barrel */
+    color: rgb(255 255 255 / var(--ghost, 0.24));
     --red: rgb(200 32 42 / var(--ghost-red, 0.5));
   }
   @media (max-width: 700px) {
@@ -489,57 +489,15 @@
   header { background: none; }
   @media (max-width: 640px) { header { background: none; } }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  /* Desktop (John, 19 Dec 2026): Images / Videos / Map / search are
-     locked to the lens ring they sit on. The header uses the same
-     sticky travel as the lens (rises with the page, then holds at the
-     same spot relative to the lens centre: 0.353 D above it), and the
-     script turns the nav about the lens centre at the iris ring's own
-     rate, so it rotates off to the left with the markings.
-     Categories (the place chips): any second line is centred. */
-  /* Engraved lens marks: shadow wall, light lip, paint (see engrave() in the script). */
-  #ghost-lens .gl-sh { display: none; }
-  #ghost-lens .gl-hi { color: rgb(255 250 238 / calc(var(--ghost, 0.24) * var(--lip, 0.4))); }
-  #ghost-lens { --lip: 0.3; }
-  @media (max-width: 700px) { #ghost-lens { --lip: 0.5; } }
-  #ghost-lens .gl-sh text.gl-title, #ghost-lens .gl-hi text.gl-title { fill: currentColor; }
-  /* The nav words and icon are engraved the same way. */
-  header nav a, header nav .sep { text-shadow: -0.6px -0.7px 0 rgb(0 0 0 / 0.9), 0.6px 0.7px 0 rgb(255 255 255 / 0.13); }
-  #search-toggle svg { filter: drop-shadow(-0.6px -0.7px 0 rgb(0 0 0 / 0.9)) drop-shadow(0.6px 0.7px 0 rgb(255 255 255 / 0.13)); }
-  /* Nav geometry shared by Mac and phone (centred on the lens axis). */
-  header nav {
-    width: fit-content; margin-left: auto; margin-right: auto; position: relative;
-    transform-origin: var(--gn-ox, 50%) calc(var(--D) * 0.346 + 14px);
-  }
-  header nav a.arcw .al, header nav .sep .al { display: inline-block; }
-  /* Phone (John, 19 Dec 2026): the nav rides the lens ring too. The lens only
-     rises a short way on a phone, so the nav is not pinned: it lifts away with
-     the page just as the lens locks. Size and offset are set by the script. */
-  @media (max-width: 700px) {
-    header nav a.arcw, header nav a.arcw.on, header nav a.arcw:hover { border-bottom-color: transparent; }
-    #search-toggle { margin-left: -10px; }
-  }
-  @media (min-width: 701px) {
-    header { position: sticky; top: calc(50vh - var(--D) * 0.353 - 4px); }
-    header nav {
-      /* Centre line on the middle of the band between the 0.356 and 0.336 rings (0.346 D). */
-      top: calc(var(--D) * 0.007 - 24px);
-    }
-    .chips { justify-content: center; }
-    /* Chips a little lower, clear of the nav lettering (John, 19 Dec 2026). */
-    .toolbar .chips { margin-top: 36px; }
-    /* Search icon weighted in toward the words (John, 19 Dec 2026). */
-    #search-toggle { margin-left: -17px; }
-  }
 </style>
 
 
 
 </head>
 <body>
-<div id="top"></div>
 <div id="ghost-lens" aria-hidden="true"></div>
 <div id="top-spacer" aria-hidden="true"></div>
-<header>
+<header id="top">
   <h1 class="sr-only">crushed blacks</h1>
   <nav>
     <a href="#photos" id="nav-images" class="arcw on"><span class="al" style="--dy:25.4px;--rot:-14.9deg">I</span><span class="al" style="--dy:22.1px;--rot:-13.9deg">m</span><span class="al" style="--dy:18.4px;--rot:-12.7deg">a</span><span class="al" style="--dy:15.2px;--rot:-11.5deg">g</span><span class="al" style="--dy:12.4px;--rot:-10.4deg">e</span><span class="al" style="--dy:10.0px;--rot:-9.4deg">s</span></a><span class="sep" aria-hidden="true"><span class="al" style="--dy:5.1px;--rot:-6.7deg">&middot;</span></span><a href="#videos" id="nav-videos" class="arcw"><span class="al" style="--dy:2.1px;--rot:-4.3deg">V</span><span class="al" style="--dy:1.3px;--rot:-3.4deg">i</span><span class="al" style="--dy:0.7px;--rot:-2.5deg">d</span><span class="al" style="--dy:0.2px;--rot:-1.4deg">e</span><span class="al" style="--dy:0.0px;--rot:-0.3deg">o</span><span class="al" style="--dy:0.1px;--rot:0.8deg">s</span></a><span class="sep" aria-hidden="true"><span class="al" style="--dy:1.4px;--rot:3.5deg">&middot;</span></span><a href="#map" id="nav-map" class="arcw"><span class="al" style="--dy:4.1px;--rot:6.0deg">M</span><span class="al" style="--dy:5.9px;--rot:7.2deg">a</span><span class="al" style="--dy:7.8px;--rot:8.3deg">p</span></a>
@@ -2160,7 +2118,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   })();
 </script>
 <script>
-  // Ghost lens (v60): ONE lens. Draws the lens as SVG in the sticky frame.
+  // Ghost lens (v61): ONE lens. Draws the lens as SVG in the sticky frame.
   // On scroll the disc rises with the page until its centre reaches the
   // middle of the screen, then locks there; the focus and aperture rings
   // keep turning as you scroll. Three stacked layers, so the browser
@@ -2190,55 +2148,14 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     // pure CSS sticky.
     var glStyle = document.createElement('style');
     document.head.appendChild(glStyle);
-    var glT = 0;   // phone: how far the lens rises before it locks
     function glSize() {
       if (window.innerWidth > 700) { glStyle.textContent = ''; return; }
-      // Phone lens (John, 19 Dec 2026): at load the red ring's crown sits
-      // at the top of the page (3.5% down). The lens rises only a short
-      // way (to a centre of 50%), and once locked it is big enough that
-      // the red ring has left the screen entirely, with the graticule
-      // ticks and the f-stop numbers at the top and the bottom of the
-      // screen. D is at least 1.45x the screen height, and always enough
-      // for the red ring (0.398 D) to clear the screen's corners.
-      // Full screen height (19 Dec 2026): iPhone Safari lets the page run
-      // under its floating bottom toolbar, but innerHeight stops above it.
-      // The lens takes the large-viewport / screen height (never more than
-      // 160px past innerHeight) so its markings reach the real bottom of the
-      // screen and the lock sits at the true middle. This is safe now the
-      // phone lens is position:fixed (below); under sticky it landed too low.
-      var Hi = window.innerHeight, W = window.innerWidth, H = Hi;
-      var probe = document.createElement('div');
-      probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';
-      document.body.appendChild(probe);
-      var big = probe.offsetHeight;
-      document.body.removeChild(probe);
-      if (window.screen && screen.width <= 700) big = Math.max(big, screen.height || 0);
-      if (big > Hi) H = Math.min(big, Hi + 160);
-      // Locked view: the aperture marks run through the four screen corners only.
-      var D = Math.round(Math.max(1.45 * H, Math.hypot(W, H) / 2 / 0.322));
-      var rest = Math.round(0.035 * H + 0.398 * D), lock = Math.round(0.50 * H), fh = H + rest - lock;
-      // The nav keeps exactly the place it had: the spacer was sized from the old lens (1.178 x innerHeight).
-      var spacer = 56 + 0.025 * 1.178 * Hi + 26;
-      // Nav on the ring (19 Dec 2026): its centre line goes on the middle of the
-      // band between the 0.356 and 0.336 rings (0.346 D above the lens centre);
-      // the top gap is trimmed by `cut` so the chips stay near the nav.
-      glT = rest - lock;
-      var cut = 24, navTop = (rest - 0.346 * D) - ((spacer - cut) + 28);
+      var H = window.innerHeight, D = Math.round(1.178 * H);
+      var rest = Math.round(0.55 * H), lock = Math.round(0.40 * H), fh = H + rest - lock;
       glStyle.textContent =
         ':root{--D:' + D + 'px}' +
-        '#top-spacer{height:' + (spacer - cut).toFixed(2) + 'px}' +
-        'header nav{top:' + navTop.toFixed(2) + 'px}' +
-        // Phone (19 Dec 2026): Safari's sticky stopping point moves with the
-        // status bar and toolbars, and the lens stuttered and lost its lock.
-        // Fixed positioning does not: the frame is pinned to the screen, and
-        // the script lifts it with the page for the first `rest - lock` px
-        // only (the frame is that much taller, so its bottom stays covered),
-        // after which nothing moves it at all.
-        '#ghost-lens{position:absolute;top:0;left:0;right:0;width:auto;margin:0;height:' + (H + rest - lock) + 'px}' +
-        '#ghost-lens.gl-pin{position:fixed;top:' + (-(rest - lock)) + 'px}' +
+        '#ghost-lens{height:' + fh + 'px;margin-bottom:' + (-fh) + 'px;top:' + (lock - rest) + 'px}' +
         '#ghost-lens .gl-disc{top:' + Math.round(rest - D / 2) + 'px}';
-      // The nav is not pinned on a phone: the lens only rises a short way before it locks, and the
-      // nav lifts away with the page as it does (see glLift). The lock keeps the lens still.
     }
     glSize();
     var glW = window.innerWidth;
@@ -2283,59 +2200,10 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
 
     // Layer 1: fixed body of the lens.
     var body = layer(), i;
-    // Engraved look (19 Dec 2026, John: "paint in the grooves"): every mark
-    // is drawn three times from one set of shapes: a dark copy nudged up and
-    // left (the groove wall in shadow), a pale copy nudged down and right
-    // (light catching the lower lip), and the paint on top. A faint
-    // top-lit sheen on the barrel bands lets the dark edge read. No filters,
-    // so it stays cheap to turn on a phone.
-    // Groove offset in CSS px: finer on the Mac (it read too bold), a little stronger on a phone.
-    var eo = (window.innerWidth <= 700 ? 0.4 : 0.3) * 1000 / (disc.offsetWidth || 1000);
-    function engrave(svg, ink, dx, dy) {
-      var sh = ink.cloneNode(true), hi = ink.cloneNode(true), g, d, k;
-      [sh, hi].forEach(function (g) {
-        d = g.querySelectorAll('defs');
-        for (k = 0; k < d.length; k++) d[k].parentNode.removeChild(d[k]);
-      });
-      sh.setAttribute('class', 'gl-sh'); sh.setAttribute('transform', 'translate(' + (-dx) + ' ' + (-dy) + ')');
-      hi.setAttribute('class', 'gl-hi'); hi.setAttribute('transform', 'translate(' + dx + ' ' + dy + ')');
-      svg.insertBefore(sh, ink); svg.insertBefore(hi, ink);
-    }
-    function annulus(p, r1, r2, fill) {
-      var d = 'M ' + (C - r2) + ' ' + C + ' a ' + r2 + ' ' + r2 + ' 0 1 0 ' + 2 * r2 + ' 0 a ' + r2 + ' ' + r2 + ' 0 1 0 ' + (-2 * r2) + ' 0 Z ' +
-              'M ' + (C - r1) + ' ' + C + ' a ' + r1 + ' ' + r1 + ' 0 1 0 ' + 2 * r1 + ' 0 a ' + r1 + ' ' + r1 + ' 0 1 0 ' + (-2 * r1) + ' 0 Z';
-      return el('path', { d: d, 'fill-rule': 'evenodd', fill: fill, stroke: 'none' }, p);
-    }
-    var defsB = el('defs', {}, body);
-    // Photographic barrel (John, 19 Dec 2026, from his reference
-    // photograph of a lens): the bands are metal now — a top-lit
-    // charcoal gradient under the marks, not bare page black. The
-    // middle stays empty; the metal is a ring only, behind the photos.
-    var barrel = el('linearGradient', { id: 'gl-barrel', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 0, y2: 1000 }, defsB);
-    [[0, '#2e2e35'], [0.25, '#17171c'], [0.55, '#0f0f12'], [0.8, '#141419'], [1, '#222228']].forEach(function (s) {
-      el('stop', { offset: s[0], 'stop-color': s[1] }, barrel);
-    });
-    annulus(body, 292, 500, 'url(#gl-barrel)').setAttribute('fill-opacity', 0.94);
-    var sheen = el('linearGradient', { id: 'gl-sheen', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 0, y2: 1000 }, defsB);
-    [[0, 0.11], [0.3, 0.06], [0.55, 0.02], [0.8, 0.015], [1, 0.04]].forEach(function (s) {
-      el('stop', { offset: s[0], 'stop-color': '#fff', 'stop-opacity': s[1] }, sheen);
-    });
-    annulus(body, 336, 398, 'url(#gl-sheen)');
-    annulus(body, 288, 334, 'url(#gl-sheen)');   // aperture ring band
-    annulus(body, 402, 478, 'url(#gl-sheen)');
-    annulus(body, 482, 500, 'url(#gl-sheen)');
-    var inkB = el('g', { 'class': 'gl-ink' }, body);
     // Lettering (19 Dec 2026): plain vector in a Helvetica engraving
     // face at medium weight, like an old Nikon's barrel — no filters.
-    circle(inkB, 497, 2.2);
-    circle(inkB, 482, 1.2);
-    // Knurled rim, like the grip edge in John's photograph: fine
-    // radial cuts right at the outer edge, catching the light.
-    for (i = 0; i < 180; i++) tick(inkB, 499, 487, i * 2, 1.7);
-    // Fine machined grooves inside the aperture ring, as in the
-    // photograph: concentric turning marks on the metal.
-    for (i = 0; i < 11; i++) circle(inkB, 238 + i * 5, 0.7);
-    circle(inkB, 320, 0.7); circle(inkB, 326, 0.7);
+    circle(body, 497, 2.2);
+    circle(body, 482, 1.2);
     // The red ring (John, 19 Dec 2026): on the 398 ring, above
     // the title — the way it is on the iPhone, whose lens he
     // likes as it stands. Drawn as the top arc only: a broad
@@ -2350,129 +2218,44 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       var p1 = pt(398, a1), p2 = pt(398, a2);
       el('path', { d: 'M ' + p1[0] + ' ' + p1[1] + ' A 398 398 0 0 1 ' + p2[0] + ' ' + p2[1], fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 6, 'stroke-opacity': op }, body);
     }
-    // Glossy enamel red (John's photograph): a dark red edge under
-    // the bright ring, and the glint along its top.
-    var redU = el('circle', { cx: 500, cy: 500, r: 398, fill: 'none', stroke: 'rgb(110 8 14 / 0.9)', 'stroke-width': 6.5 }, body);
-    var redC = el('circle', { cx: 500, cy: 500, r: 398, fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 4.5, 'stroke-opacity': 1 }, body);
-    // A thin glint along the top of the red ring, like light on enamel.
-    var g1 = pt(396.2, -105), g2 = pt(396.2, 105);
-    var redG = el('path', { d: 'M ' + g1[0] + ' ' + g1[1] + ' A 396.2 396.2 0 1 1 ' + g2[0] + ' ' + g2[1], fill: 'none', stroke: 'rgb(255 190 190 / 0.3)', 'stroke-width': 1, 'stroke-linecap': 'round' }, body);
-    circle(inkB, 398, 1.6);
-    circle(inkB, 388, 1);
-    circle(inkB, 356, 1);
-    circle(inkB, 336, 1);
+    el('circle', { cx: 500, cy: 500, r: 398, fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 6, 'stroke-opacity': 1 }, body);
+    circle(body, 398, 1.6);
+    circle(body, 388, 1);
+    circle(body, 356, 1);
+    circle(body, 336, 1);
     // The title, engraved on the top of the barrel. It comes from the page
-    // title, so a rename carries through. The band is otherwise clean,
-    // as in John's photograph.
-    arcText(inkB, 'gl-title', 366, 0, 90, name, window.innerWidth <= 700 ? 14.5 : 17, window.innerWidth <= 700 ? 4.2 : 5, 'gl-title');
-    engrave(body, inkB, eo, eo * 1.1);
-    body.insertBefore(redU, body.querySelector('.gl-sh'));
-    body.insertBefore(redC, body.querySelector('.gl-sh'));
-    body.insertBefore(redG, body.querySelector('.gl-sh'));
+    // title, so a rename carries through. Lens specs flank it.
+    arcText(body, 'gl-title', 366, 0, 90, name, 17, 5, 'gl-title');
+    arcText(body, 'gl-spec-l', 366, -42, 15, '35 MM', 11, 3.4);
+    arcText(body, 'gl-spec-r', 366, 42, 15, '1:1.4', 11, 3.4);
 
     // Layer 2: focus ring with a distance scale.
-    var focus = layer(), focusInk = el('g', { 'class': 'gl-ink' }, focus);
-    circle(focusInk, 478, 1.4);
-    circle(focusInk, 402, 1.4);
-    for (i = 0; i < 144; i++) tick(focusInk, 478, 468, i * 2.5, 1);          // knurling
-    for (i = 0; i < 72; i++) tick(focusInk, 462, i % 2 ? 454 : 448, i * 5, i % 2 ? 1 : 1.6);
+    var focus = layer();
+    circle(focus, 478, 1.4);
+    circle(focus, 402, 1.4);
+    for (i = 0; i < 144; i++) tick(focus, 478, 468, i * 2.5, 1);          // knurling
+    for (i = 0; i < 72; i++) tick(focus, 462, i % 2 ? 454 : 448, i * 5, i % 2 ? 1 : 1.6);
     var dist = ['0.45', '0.6', '0.8', '1', '1.5', '2.5', '5', '10', '\u221E'];
-    for (i = 0; i < dist.length; i++) label(focusInk, dist[i], 430, i * 40, 17, 1.5);
-    engrave(focus, focusInk, eo, eo * 1.1);
+    for (i = 0; i < dist.length; i++) label(focus, dist[i], 430, i * 40, 17, 1.5);
 
     // Layer 3: aperture ring and iris blades, turning the other way.
-    var iris = layer(), irisInk = el('g', { 'class': 'gl-ink' }, iris);
-    circle(irisInk, 330, 1);
-    for (i = 0; i < 72; i++) tick(irisInk, 330, i % 2 ? 323 : 316, i * 5, 1);
-    // The aperture scale from John's photograph, corrected: the f/
-    // values in proper order all the way round, infinity at the top,
-    // no duplicates, nothing mirrored.
-    var stops = ['\u221E', 'f/1.4', 'f/2', 'f/2.8', 'f/4', 'f/5.6', 'f/8', 'f/11', 'f/16', 'f/22'];
-    for (i = 0; i < stops.length; i++) label(irisInk, stops[i], 299, i * 36, 13.5, 1);
-    engrave(iris, irisInk, eo, eo * 1.1);
+    var iris = layer();
+    circle(iris, 330, 1);
+    for (i = 0; i < 72; i++) tick(iris, 330, i % 2 ? 323 : 316, i * 5, 1);
+    var stops = ['1.4', '2', '2.8', '4', '5.6', '8', '11', '16'];
+    for (i = 0; i < stops.length; i++) label(iris, stops[i], 299, 22.5 + i * 45, 15, 1);   // offset so none starts behind the nav
 
     // Scroll: turn the rings a little. The lens itself is moved by
     // the page (CSS sticky); no script positioning. Static for
     // reduced motion.
-    // Nav lettering laid out on the lens's own ring (19 Dec 2026): every
-    // letter, dot and the search icon is placed on a circle about the lens
-    // centre, VIDEOS centred on the lens axis (the same axis as the title),
-    // each piece tilted to the ring. Measured from the real layout, so it
-    // holds at any window size. Phones keep the plain row.
-    var gnav = document.querySelector('header nav');
-    function gnArc() {
-      if (!gnav) return;
-      var pieces = gnav.querySelectorAll('.al'), srch = document.getElementById('search-toggle'), i;
-      var saveT = gnav.style.transform;
-      gnav.style.transform = 'none'; gnav.style.left = '0px'; gnav.style.removeProperty('--gn-ox');
-      for (i = 0; i < pieces.length; i++) pieces[i].style.transform = '';
-      if (srch) srch.style.transform = '';
-      for (i = 0; i < pieces.length; i++) pieces[i].style.transform = 'none';
-      if (srch) srch.style.transform = 'none';
-      var v = document.getElementById('nav-videos'), vs = v.querySelectorAll('.al');
-      var a0 = vs[0].getBoundingClientRect(), a1 = vs[vs.length - 1].getBoundingClientRect();
-      var x0 = (a0.left + a1.right) / 2, nr = gnav.getBoundingClientRect();
-      var R = disc.offsetWidth * 0.346;          // lens centre to the letters' centre line
-      var shift = (nr.left + nr.width / 2) - x0;      // moves VIDEOS onto the axis
-      function place(el, cx) {
-        var s = cx - x0, th = s / R;
-        el.style.transform = 'translate(' + (R * Math.sin(th) - s).toFixed(2) + 'px,' + (R * (1 - Math.cos(th))).toFixed(2) + 'px) rotate(' + th.toFixed(4) + 'rad)';
-      }
-      for (i = 0; i < pieces.length; i++) { var r = pieces[i].getBoundingClientRect(); place(pieces[i], r.left + r.width / 2); }
-      if (srch) { var ic = srch.querySelector('svg').getBoundingClientRect(); place(srch, ic.left + ic.width / 2); }
-      gnav.style.left = shift.toFixed(2) + 'px';
-      gnav.style.setProperty('--gn-ox', (nr.width / 2 - shift).toFixed(2) + 'px');
-      gnav.style.transform = saveT;
-    }
-    gnArc();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(gnArc);
-    window.addEventListener('load', gnArc);
-    window.addEventListener('resize', gnArc);
-    // Phone: lift the fixed lens with the page until it reaches its lock.
-    function glLift() {
-      host.style.transform = '';
-      if (window.innerWidth > 700) { host.classList.remove('gl-pin'); return; }
-      // Scrolls with the page itself until it reaches its lock, then is pinned there.
-      var y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
-      host.classList.toggle('gl-pin', y >= glT);
-    }
-    glLift();
-    window.addEventListener('scroll', glLift, { passive: true });
-    window.addEventListener('resize', glLift);
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
-    // Desktop nav (Images / Videos / Map / search): locked to the lens
-    // (CSS sticky, see the header rule) and turned about the lens centre
-    // at the iris ring's rate, so it rotates off to the left with the
-    // markings. The turn stops once the nav is past the top edge, so it
-    // never swings back into view from the left.
-    var IRIS_RATE = 0.03, gnMax = 0;
-    function gnLimit() {
-      // Largest turn (degrees) at which every corner of the nav, with room
-      // for the dropped letters, is still above the top edge once the lens
-      // is locked at the middle of the screen. Pivot is P below the nav's top.
-      gnMax = 0;
-      if (!gnav) return;
-      if (window.innerWidth <= 700) { gnMax = 90; return; }
-      var P = disc.offsetWidth * 0.346 + 14, hw = gnav.offsetWidth / 2, H = gnav.offsetHeight + 30;
-      for (var d = 0; d < 80; d += 0.25) {
-        var t = d * Math.PI / 180;
-        if (window.innerHeight / 2 + hw * Math.sin(t) + (H - P) * Math.cos(t) > -8) break;
-        gnMax = d;
-      }
-    }
-    gnLimit();
-    window.addEventListener('resize', gnLimit);
     var queued = false;
     function apply() {
       queued = false;
       var y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
       focus.style.transform = 'rotate(' + (y * 0.02).toFixed(3) + 'deg)';
-      iris.style.transform = 'rotate(' + (-y * IRIS_RATE).toFixed(3) + 'deg)';
-      if (gnav) {
-        var a = Math.min(y * IRIS_RATE, gnMax);
-        gnav.style.transform = a ? 'rotate(' + (-a).toFixed(3) + 'deg)' : '';
-      }
+      iris.style.transform = 'rotate(' + (-y * 0.03).toFixed(3) + 'deg)';
     }
     window.addEventListener('scroll', function () {
       if (!queued) { queued = true; requestAnimationFrame(apply); }
