@@ -2160,7 +2160,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       // lens too small and chopped it flat before the bottom of the screen.
       var H = Math.max(window.innerHeight, Math.min(window.screen.height || 0, window.innerHeight * 1.6));
       var D = Math.round(1.36 * H);
-      var rest = Math.round(0.548 * H), lock = Math.round(0.5 * H), fh = H + rest - lock;
+      var rest = Math.round(0.51 * H), lock = Math.round(0.5 * H), fh = H + rest - lock;
       glTravel = rest - lock;
       glStyle.textContent =
         ':root{--D:' + D + 'px}' +
