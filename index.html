@@ -509,6 +509,14 @@
   @media (max-width: 640px) {
     #search-toggle::before { margin-right: 9px; }
   }
+  /* Wider screens (21 Dec 2026, John's word): the category chips
+     wrap in rows — centre the rows, so the last row sits in the
+     middle instead of ranged left. The phone's single scrolling
+     row (640px and under) is unchanged: centring an overflowing
+     scroll row would strand its first chips off the left edge. */
+  @media (min-width: 641px) {
+    .chips { justify-content: center; }
+  }
 </style>
 
 
