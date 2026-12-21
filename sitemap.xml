@@ -99,6 +99,12 @@
       <image:geo_location>Shanghai, China</image:geo_location>
     </image:image>
     <image:image>
+      <image:loc>https://johnwenman.com/brawn-f1.jpg</image:loc>
+      <image:title>Brawn F1 car</image:title>
+      <image:caption>A Brawn Formula 1 car in a dark smoky studio</image:caption>
+      <image:geo_location>London, England</image:geo_location>
+    </image:image>
+    <image:image>
       <image:loc>https://johnwenman.com/jaguar-etype.jpg</image:loc>
       <image:title>Red Jaguar E-Type</image:title>
       <image:caption>A red Jaguar E-Type convertible in colour against a black and white East 50th Street</image:caption>
@@ -205,6 +211,12 @@
       <image:title>Pavilion</image:title>
       <image:caption>An ornate pavilion with glazed tiles</image:caption>
       <image:geo_location>Forbidden City, Beijing, China</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/brawn-from-behind.jpg</image:loc>
+      <image:title>The Brawn from Behind</image:title>
+      <image:caption>The rear bodywork of a Brawn GP Formula 1 car, seen from directly behind</image:caption>
+      <image:geo_location>Brackley, Northamptonshire, England</image:geo_location>
     </image:image>
     <image:image>
       <image:loc>https://johnwenman.com/eiffel-tower-arch.jpg</image:loc>
@@ -993,6 +1005,12 @@
       <image:geo_location>Forbidden City, Beijing, China</image:geo_location>
     </image:image>
     <image:image>
+      <image:loc>https://johnwenman.com/f1-in-the-mist.jpg</image:loc>
+      <image:title>Out of the Mist</image:title>
+      <image:caption>A Formula 1 car in swirling mist with two crew members beside it</image:caption>
+      <image:geo_location>ExCeL London, England</image:geo_location>
+    </image:image>
+    <image:image>
       <image:loc>https://johnwenman.com/khao-sok.jpg</image:loc>
       <image:title>Khao Sok</image:title>
       <image:caption>Limestone karsts rising across a lake at Khao Sok</image:caption>
@@ -1705,6 +1723,12 @@
       <image:title>Under the Elevated Tracks</image:title>
       <image:caption>A street running beneath elevated railway tracks</image:caption>
       <image:geo_location>New York, USA</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/brawn-silverstone.jpg</image:loc>
+      <image:title>Jenson Button at Silverstone</image:title>
+      <image:caption>Jenson Button standing beside a Brawn GP Formula 1 car on the track at Silverstone</image:caption>
+      <image:geo_location>Silverstone, England</image:geo_location>
     </image:image>
     <image:image>
       <image:loc>https://johnwenman.com/cabaret-gorilla.jpg</image:loc>
@@ -3547,6 +3571,12 @@
       <image:title>Westminster Abbey</image:title>
       <image:caption>The west towers of Westminster Abbey on a wet December afternoon</image:caption>
       <image:geo_location>London, England</image:geo_location>
+    </image:image>
+    <image:image>
+      <image:loc>https://johnwenman.com/keanu-brawn.jpg</image:loc>
+      <image:title>Keanu Reeves and the Brawn</image:title>
+      <image:caption>Keanu Reeves standing beside the Brawn GP Formula 1 car</image:caption>
+      <image:geo_location>Brackley, Northamptonshire, England</image:geo_location>
     </image:image>
   </url>
 </urlset>
