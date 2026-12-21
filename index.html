@@ -2143,11 +2143,14 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     // Phone sizing (21 Dec 2026, v71): the DESKTOP recipe, measured in
     // pixels because Safari's CSS viewport units do not match the file.
     // Same numbers as the desktop CSS: D = clamp(1100px, 164vmax, 2400px);
-    // the lens centre starts at titleY + 0.378 * D down the screen and
-    // scrolling raises it to a lock at the middle of the screen height
-    // (50vh on the desktop). Heights come from viewH() (100lvh), the
-    // phone's equivalent of the desktop's vh. Nothing here runs above
+    // scrolling raises the lens to a lock at the middle of the screen
+    // height (50vh on the desktop). Heights come from viewH() (100lvh),
+    // the phone's equivalent of the desktop's vh. Nothing here runs above
     // 700px wide, so the desktop itself is untouched.
+    // v72: John found the desktop start a little low on the phone, so
+    // the rest position is set by the red ring (r = 0.398 * D) instead:
+    // the ring starts 12px below the top of the screen, a little black
+    // breathing space above it. The lock is unchanged.
     var glStyle = document.createElement('style');
     document.head.appendChild(glStyle);
     function viewH() {
@@ -2167,7 +2170,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       var H = viewH();
       var D = Math.round(Math.min(2400, Math.max(1100, 1.64 * Math.max(window.innerWidth, H))));
       var lock = Math.round(H / 2);
-      var rest = 56 + Math.round(0.378 * D), fh = H + (rest - lock);
+      var rest = Math.round(0.398 * D) + 12, fh = H + (rest - lock);
       var travel = rest - lock;
       glTravel = travel;
       glStyle.textContent =
