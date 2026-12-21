@@ -2291,6 +2291,37 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
 
 
 
+<script>
+  // Debug readout (v69): add ?debug=1 to the address to see live numbers.
+  (function () {
+    if (!/[?&]debug=1/.test(location.search)) return;
+    var box = document.createElement('pre');
+    box.style.cssText = 'position:fixed;left:6px;bottom:96px;z-index:5000;margin:0;padding:6px 8px;background:rgba(0,0,0,0.78);color:#7CFC00;font:11px/1.35 ui-monospace,Menlo,monospace;border:1px solid #333;border-radius:6px;pointer-events:none;white-space:pre';
+    document.body.appendChild(box);
+    function unit(u) {
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100' + u + ';visibility:hidden;pointer-events:none';
+      document.body.appendChild(d); var h = d.offsetHeight; document.body.removeChild(d); return h;
+    }
+    function f(n) { return (Math.round(n * 10) / 10); }
+    function tick() {
+      var vv = window.visualViewport, disc = document.querySelector('.gl-disc'), fr = document.getElementById('ghost-lens');
+      var dr = disc ? disc.getBoundingClientRect() : null, fq = fr ? fr.getBoundingClientRect() : null;
+      var D = getComputedStyle(document.documentElement).getPropertyValue('--D');
+      box.textContent =
+        'v69  ' + new Date().toLocaleTimeString() + '\n' +
+        'inner  ' + innerWidth + ' x ' + innerHeight + '\n' +
+        'screen ' + screen.width + ' x ' + screen.height + '\n' +
+        'lvh ' + unit('lvh') + '  svh ' + unit('svh') + '  dvh ' + unit('dvh') + '\n' +
+        'visualVP h ' + (vv ? f(vv.height) : '-') + ' top ' + (vv ? f(vv.offsetTop) : '-') + ' scale ' + (vv ? f(vv.scale) : '-') + '\n' +
+        'scrollY ' + f(scrollY) + '\n' +
+        '--D ' + D.trim() + '\n' +
+        'lens centre y ' + (dr ? f(dr.top + dr.height / 2) : '-') + '\n' +
+        'frame top ' + (fq ? f(fq.top) : '-') + ' bottom ' + (fq ? f(fq.bottom) : '-');
+    }
+    tick(); setInterval(tick, 250);
+  })();
+</script>
 <script data-goatcounter="https://johnwenman.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 
