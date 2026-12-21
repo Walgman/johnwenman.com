@@ -495,7 +495,19 @@
      at the left and the glass pushed to the right edge. */
   @media (max-width: 700px) {
     header nav { justify-content: center; }
-    #search-toggle { margin-left: 18px; }
+    /* The search glass becomes the word Search (21 Dec 2026, John's
+       word): a fourth category in the same lettering, with a
+       separator dot before it at the same spacing as the others.
+       The button itself is unchanged, so search works as before;
+       the desktop keeps the glass. */
+    #search-toggle { margin-left: 0; width: auto; height: auto; padding: 6px 0; justify-content: center; font: inherit; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; }
+    #search-toggle svg { display: none; }
+    #search-toggle::before { content: "\00B7"; color: #55554F; letter-spacing: 0; margin-right: 12px; }
+    #search-toggle::after { content: "Search"; }
+    #search-toggle[aria-expanded="true"] { border-bottom: 1px solid currentColor; }
+  }
+  @media (max-width: 640px) {
+    #search-toggle::before { margin-right: 9px; }
   }
 </style>
 
