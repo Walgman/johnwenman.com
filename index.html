@@ -2155,12 +2155,16 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     document.head.appendChild(glStyle);
     function glSize() {
       if (window.innerWidth > 700) { glStyle.textContent = ''; return; }
-      var H = window.innerHeight, D = Math.round(1.178 * H);
-      var rest = Math.round(0.48 * H), lock = Math.round(0.267 * H), fh = H + rest - lock;
+      // Sizes come from the full screen height, not innerHeight: Safari
+      // reports a window shorter than the visible screen, which made the
+      // lens too small and chopped it flat before the bottom of the screen.
+      var H = Math.max(window.innerHeight, Math.min(window.screen.height || 0, window.innerHeight * 1.6));
+      var D = Math.round(1.36 * H);
+      var rest = Math.round(0.548 * H), lock = Math.round(0.5 * H), fh = H + rest - lock;
       glTravel = rest - lock;
       glStyle.textContent =
         ':root{--D:' + D + 'px}' +
-        '#ghost-lens{height:' + fh + 'px;margin-bottom:' + (-fh) + 'px;top:' + (lock - rest) + 'px}' +
+        '#ghost-lens{height:' + fh + 'px;margin-bottom:' + (-fh) + 'px;top:' + (lock - rest) + 'px;overflow-x:clip;overflow-y:visible}' +
         '#ghost-lens .gl-disc{top:' + Math.round(rest - D / 2) + 'px}';
     }
     var glTravel = 0;
@@ -2264,7 +2268,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       focus.style.transform = 'rotate(' + (y * 0.02).toFixed(3) + 'deg)';
       iris.style.transform = 'rotate(' + (-y * 0.03).toFixed(3) + 'deg)';
       // Phones: the red ring fades out as the lens rises, gone by the lock.
-      if (window.innerWidth <= 700 && glTravel > 0) redRing.style.opacity = Math.max(0, 1 - 1.25 * y / glTravel).toFixed(3);
+      if (window.innerWidth <= 700 && glTravel > 0) redRing.style.opacity = Math.max(0, 1 - y / 100).toFixed(3);
       else redRing.style.opacity = '';
     }
     window.addEventListener('scroll', function () {
