@@ -2140,31 +2140,42 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     disc.className = 'gl-disc';
     host.appendChild(disc);
 
-    // Phone sizing (19 Dec 2026): CSS viewport units land at a
-    // different size in John's Safari than in the file, so on phones
-    // the lens takes its size straight from the screen at load.
-    // The numbers are measured from John's own screenshots: at load
-    // the lens centre sits at 55% of the screen height and the lens
-    // is 1.178x the screen height across (title across the top,
-    // f-stop numbers at the top and the bottom of the screen);
-    // scrolling raises it to a lock at 40%. Recomputed only when
-    // the width changes (a turn of the phone), never while
-    // scrolling, so it cannot drift. The rise and the stop stay
-    // pure CSS sticky.
+    // Phone sizing (21 Dec 2026, v67): built from the END frame backwards.
+    // The lens is sized from the LARGE viewport height (100lvh: the page
+    // area with Safari's toolbars collapsed), not from innerHeight, which
+    // shrinks when the toolbars are out. At the lock the lens centre is
+    // the middle of that area, and the lens is scaled so the two close
+    // lines (rings 336 and 330 on the 1000-unit lens) sit GL_GAP of the
+    // height below the top and the same above the bottom: the top and
+    // bottom of the screen match. Ring 356 and the engraved title fall
+    // off the top. Tune: GL_GAP (breathing room at top and bottom, smaller
+    // = tighter) and GL_TRAVEL (how far the lens rises while you scroll
+    // before locking; 0 = it starts in its end position).
+    var GL_GAP = 0.018, GL_TRAVEL = 0;
     var glStyle = document.createElement('style');
     document.head.appendChild(glStyle);
+    function viewH() {
+      var h = 0;
+      try {
+        var pr = document.createElement('div');
+        pr.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100lvh;visibility:hidden;pointer-events:none';
+        document.body.appendChild(pr);
+        h = pr.offsetHeight;
+        document.body.removeChild(pr);
+      } catch (e) {}
+      if (!h || h < window.innerHeight) h = Math.max(window.innerHeight, Math.round((window.screen.height || 0) * 0.93));
+      return h;
+    }
     function glSize() {
       if (window.innerWidth > 700) { glStyle.textContent = ''; return; }
-      // Sizes come from the full screen height, not innerHeight: Safari
-      // reports a window shorter than the visible screen, which made the
-      // lens too small and chopped it flat before the bottom of the screen.
-      var H = Math.max(window.innerHeight, Math.min(window.screen.height || 0, window.innerHeight * 1.6));
-      var D = Math.round(1.36 * H);
-      var rest = Math.round(0.51 * H), lock = Math.round(0.5 * H), fh = H + rest - lock;
-      glTravel = rest - lock;
+      var H = viewH();
+      var D = Math.round(H * (1 - 2 * GL_GAP) / 0.666);
+      var lock = Math.round(H / 2), travel = Math.round(GL_TRAVEL * H);
+      var rest = lock + travel, fh = H + travel;
+      glTravel = travel;
       glStyle.textContent =
         ':root{--D:' + D + 'px}' +
-        '#ghost-lens{height:' + fh + 'px;margin-bottom:' + (-fh) + 'px;top:' + (lock - rest) + 'px;overflow-x:clip;overflow-y:visible}' +
+        '#ghost-lens{height:' + fh + 'px;margin-bottom:' + (-fh) + 'px;top:' + (-travel) + 'px;overflow-x:clip;overflow-y:visible}' +
         '#ghost-lens .gl-disc{top:' + Math.round(rest - D / 2) + 'px}';
     }
     var glTravel = 0;
