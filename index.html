@@ -2156,12 +2156,14 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     function glSize() {
       if (window.innerWidth > 700) { glStyle.textContent = ''; return; }
       var H = window.innerHeight, D = Math.round(1.178 * H);
-      var rest = Math.round(0.55 * H), lock = Math.round(0.40 * H), fh = H + rest - lock;
+      var rest = Math.round(0.48 * H), lock = Math.round(0.267 * H), fh = H + rest - lock;
+      glTravel = rest - lock;
       glStyle.textContent =
         ':root{--D:' + D + 'px}' +
         '#ghost-lens{height:' + fh + 'px;margin-bottom:' + (-fh) + 'px;top:' + (lock - rest) + 'px}' +
         '#ghost-lens .gl-disc{top:' + Math.round(rest - D / 2) + 'px}';
     }
+    var glTravel = 0;
     glSize();
     var glW = window.innerWidth;
     window.addEventListener('resize', function () {
@@ -2223,7 +2225,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       var p1 = pt(398, a1), p2 = pt(398, a2);
       el('path', { d: 'M ' + p1[0] + ' ' + p1[1] + ' A 398 398 0 0 1 ' + p2[0] + ' ' + p2[1], fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 6, 'stroke-opacity': op }, body);
     }
-    el('circle', { cx: 500, cy: 500, r: 398, fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 6, 'stroke-opacity': 1 }, body);
+    var redRing = el('circle', { cx: 500, cy: 500, r: 398, fill: 'none', style: 'stroke: var(--red)', 'stroke-width': 6, 'stroke-opacity': 1 }, body);
     circle(body, 398, 1.6);
     circle(body, 388, 1);
     circle(body, 356, 1);
@@ -2261,6 +2263,9 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       var y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
       focus.style.transform = 'rotate(' + (y * 0.02).toFixed(3) + 'deg)';
       iris.style.transform = 'rotate(' + (-y * 0.03).toFixed(3) + 'deg)';
+      // Phones: the red ring fades out as the lens rises, gone by the lock.
+      if (window.innerWidth <= 700 && glTravel > 0) redRing.style.opacity = Math.max(0, 1 - 1.25 * y / glTravel).toFixed(3);
+      else redRing.style.opacity = '';
     }
     window.addEventListener('scroll', function () {
       if (!queued) { queued = true; requestAnimationFrame(apply); }
