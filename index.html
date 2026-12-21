@@ -2151,7 +2151,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     // off the top. Tune: GL_GAP (breathing room at top and bottom, smaller
     // = tighter) and GL_TRAVEL (how far the lens rises while you scroll
     // before locking; 0 = it starts in its end position).
-    var GL_GAP = 0.018, GL_TRAVEL = 0;
+    var GL_GAP = 0.018, GL_TRAVEL = 0.075;
     var glStyle = document.createElement('style');
     document.head.appendChild(glStyle);
     function viewH() {
@@ -2279,7 +2279,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       focus.style.transform = 'rotate(' + (y * 0.02).toFixed(3) + 'deg)';
       iris.style.transform = 'rotate(' + (-y * 0.03).toFixed(3) + 'deg)';
       // Phones: the red ring fades out as the lens rises, gone by the lock.
-      if (window.innerWidth <= 700 && glTravel > 0) redRing.style.opacity = Math.max(0, 1 - y / 100).toFixed(3);
+      if (window.innerWidth <= 700 && glTravel > 0) redRing.style.opacity = Math.max(0, 1 - y / glTravel).toFixed(3);
       else redRing.style.opacity = '';
     }
     window.addEventListener('scroll', function () {
@@ -2309,7 +2309,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       var dr = disc ? disc.getBoundingClientRect() : null, fq = fr ? fr.getBoundingClientRect() : null;
       var D = getComputedStyle(document.documentElement).getPropertyValue('--D');
       box.textContent =
-        'v69  ' + new Date().toLocaleTimeString() + '\n' +
+        'v70  ' + new Date().toLocaleTimeString() + '\n' +
         'inner  ' + innerWidth + ' x ' + innerHeight + '\n' +
         'screen ' + screen.width + ' x ' + screen.height + '\n' +
         'lvh ' + unit('lvh') + '  svh ' + unit('svh') + '  dvh ' + unit('dvh') + '\n' +
