@@ -2140,18 +2140,14 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     disc.className = 'gl-disc';
     host.appendChild(disc);
 
-    // Phone sizing (21 Dec 2026, v67): built from the END frame backwards.
-    // The lens is sized from the LARGE viewport height (100lvh: the page
-    // area with Safari's toolbars collapsed), not from innerHeight, which
-    // shrinks when the toolbars are out. At the lock the lens centre is
-    // the middle of that area, and the lens is scaled so the two close
-    // lines (rings 336 and 330 on the 1000-unit lens) sit GL_GAP of the
-    // height below the top and the same above the bottom: the top and
-    // bottom of the screen match. Ring 356 and the engraved title fall
-    // off the top. Tune: GL_GAP (breathing room at top and bottom, smaller
-    // = tighter) and GL_TRAVEL (how far the lens rises while you scroll
-    // before locking; 0 = it starts in its end position).
-    var GL_GAP = 0.018, GL_TRAVEL = 0.075;
+    // Phone sizing (21 Dec 2026, v71): the DESKTOP recipe, measured in
+    // pixels because Safari's CSS viewport units do not match the file.
+    // Same numbers as the desktop CSS: D = clamp(1100px, 164vmax, 2400px);
+    // the lens centre starts at titleY + 0.378 * D down the screen and
+    // scrolling raises it to a lock at the middle of the screen height
+    // (50vh on the desktop). Heights come from viewH() (100lvh), the
+    // phone's equivalent of the desktop's vh. Nothing here runs above
+    // 700px wide, so the desktop itself is untouched.
     var glStyle = document.createElement('style');
     document.head.appendChild(glStyle);
     function viewH() {
@@ -2169,9 +2165,10 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     function glSize() {
       if (window.innerWidth > 700) { glStyle.textContent = ''; return; }
       var H = viewH();
-      var D = Math.round(H * (1 - 2 * GL_GAP) / 0.666);
-      var lock = Math.round(H / 2), travel = Math.round(GL_TRAVEL * H);
-      var rest = lock + travel, fh = H + travel;
+      var D = Math.round(Math.min(2400, Math.max(1100, 1.64 * Math.max(window.innerWidth, H))));
+      var lock = Math.round(H / 2);
+      var rest = 56 + Math.round(0.378 * D), fh = H + (rest - lock);
+      var travel = rest - lock;
       glTravel = travel;
       glStyle.textContent =
         ':root{--D:' + D + 'px}' +
