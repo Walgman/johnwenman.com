@@ -535,6 +535,8 @@
   }
   @media (min-width: 701px) {
     .toolbar.searching input[type="search"] { margin: 14px auto 8px; }
+    /* More room between the menu and the category buttons. */
+    .toolbar { margin-top: 12px; }
   }
 </style>
 
@@ -2383,8 +2385,13 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       var letters = Array.prototype.filter.call(nav.querySelectorAll('.al'), function (l) { return l.getClientRects().length; });
       letters.forEach(function (l) { l.style.setProperty('--dy', '0px'); l.style.setProperty('--rot', '0deg'); });
       var n = nav.getBoundingClientRect(), mid = n.left + n.width / 2;
-      // Radius = distance from the lens centre up to the menu row.
-      var R = parseFloat(getComputedStyle(disc).top) + disc.offsetWidth / 2 - (n.top + window.scrollY + n.height / 2);
+      // Move the menu row to the middle of the band between the 336 and 356 rings.
+      nav.style.position = 'relative';
+      nav.style.top = '0px';
+      n = nav.getBoundingClientRect();
+      var R = 0.346 * disc.offsetWidth;
+      var now = parseFloat(getComputedStyle(disc).top) + disc.offsetWidth / 2 - (n.top + window.scrollY + n.height / 2);
+      nav.style.top = (now - R).toFixed(2) + 'px';
       var at = letters.map(function (l) { var r = l.getBoundingClientRect(); return r.left + r.width / 2 - mid; });
       letters.forEach(function (l, i) {
         var a = Math.asin(at[i] / R);
