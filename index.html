@@ -540,6 +540,14 @@
     /* More room between the menu and the category buttons. */
     .toolbar { margin-top: 12px; }
   }
+  /* Softer line around the search box (31 Dec 2026). */
+  .toolbar input[type="search"], .toolbar input[type="search"]:focus { border-width: 1px; border-color: #2E2E2E; outline: none; box-shadow: none; }
+  .toolbar input[type="search"]:focus { border-color: #55554F; }
+  .chips { gap: 4px 22px; }
+  .chips button, .chips button.on { background: none; border: 0; border-radius: 0; padding: 0; color: #8E8E93; font-weight: 400; border-bottom: 1px solid transparent; }
+  .chips button:hover { color: #F5F4F0; }
+  .chips button.on { color: #F5F4F0; border-bottom-color: currentColor; }
+  @media (min-width: 701px) { .chips { max-width: 760px; margin-left: auto; margin-right: auto; } .toolbar { background: radial-gradient(closest-side, #000 60%, transparent); } }
 </style>
 
 
@@ -2395,10 +2403,12 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       var now = parseFloat(getComputedStyle(disc).top) + disc.offsetWidth / 2 - (n.top + window.scrollY + n.height / 2);
       nav.style.top = (now - R).toFixed(2) + 'px';
       var at = letters.map(function (l) { var r = l.getBoundingClientRect(); return r.left + r.width / 2 - mid; });
+      // A touch more curve by eye: ends drop 1.5px extra, the middle stays put.
+      var end = Math.max.apply(null, at.map(Math.abs)) || 1, extra = 1.5;
       letters.forEach(function (l, i) {
         var a = Math.asin(at[i] / R);
-        l.style.setProperty('--dy', (R * (1 - Math.cos(a))).toFixed(2) + 'px');
-        l.style.setProperty('--rot', (a * 180 / Math.PI).toFixed(2) + 'deg');
+        l.style.setProperty('--dy', (R * (1 - Math.cos(a)) + extra * Math.pow(at[i] / end, 2)).toFixed(2) + 'px');
+        l.style.setProperty('--rot', ((a + Math.atan(2 * extra * at[i] / (end * end))) * 180 / Math.PI).toFixed(2) + 'deg');
       });
     }
     bend();
