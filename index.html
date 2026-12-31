@@ -517,6 +517,25 @@
   @media (min-width: 641px) {
     .chips { justify-content: center; }
   }
+  /* Laptop and desktop (31 Dec 2026): Images, Videos, Map and Search as
+     one evenly spaced group, centred on the lens. Phones unchanged. */
+  .sep-search, #search-toggle .sw { display: none; }
+  @media (min-width: 701px) {
+    header nav { gap: 0 20px; }
+    header nav .al { margin-right: 4.5px; }
+    header nav .al:last-child { margin-right: 0; }
+    header nav .sep .al { display: inline-block; margin: 0; transform: translateY(var(--dy, 0)) rotate(var(--rot, 0)); }
+    header nav .sep-search { display: inline; color: #55554F; }
+    #search-toggle { margin: 0; padding: 0; width: auto; height: auto; transform: none; font: inherit; font-weight: 500; letter-spacing: 0; text-transform: uppercase; color: rgb(245 244 240 / 0.45); cursor: pointer; }
+    #search-toggle svg { display: none; }
+    #search-toggle .sw { display: inline-block; }
+    #search-toggle .al { display: inline-block; transform: translateY(var(--dy, 0)) rotate(var(--rot, 0)); }
+    #search-toggle[aria-expanded="true"] { color: #fff; }
+    body:has(#toolbar[style*="none"]) :is(#search-toggle, .sep-search) { display: none; }
+  }
+  @media (min-width: 701px) {
+    .toolbar.searching input[type="search"] { margin: 14px auto 8px; }
+  }
 </style>
 
 
@@ -529,7 +548,8 @@
   <h1 class="sr-only">crushed blacks</h1>
   <nav>
     <a href="#photos" id="nav-images" class="arcw on"><span class="al" style="--dy:25.4px;--rot:-14.9deg">I</span><span class="al" style="--dy:22.1px;--rot:-13.9deg">m</span><span class="al" style="--dy:18.4px;--rot:-12.7deg">a</span><span class="al" style="--dy:15.2px;--rot:-11.5deg">g</span><span class="al" style="--dy:12.4px;--rot:-10.4deg">e</span><span class="al" style="--dy:10.0px;--rot:-9.4deg">s</span></a><span class="sep" aria-hidden="true"><span class="al" style="--dy:5.1px;--rot:-6.7deg">&middot;</span></span><a href="#videos" id="nav-videos" class="arcw"><span class="al" style="--dy:2.1px;--rot:-4.3deg">V</span><span class="al" style="--dy:1.3px;--rot:-3.4deg">i</span><span class="al" style="--dy:0.7px;--rot:-2.5deg">d</span><span class="al" style="--dy:0.2px;--rot:-1.4deg">e</span><span class="al" style="--dy:0.0px;--rot:-0.3deg">o</span><span class="al" style="--dy:0.1px;--rot:0.8deg">s</span></a><span class="sep" aria-hidden="true"><span class="al" style="--dy:1.4px;--rot:3.5deg">&middot;</span></span><a href="#map" id="nav-map" class="arcw"><span class="al" style="--dy:4.1px;--rot:6.0deg">M</span><span class="al" style="--dy:5.9px;--rot:7.2deg">a</span><span class="al" style="--dy:7.8px;--rot:8.3deg">p</span></a>
-  <button type="button" id="search-toggle" style="--dy:23.5px" aria-label="Search" aria-expanded="false" aria-controls="search"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+  <span class="sep sep-search" aria-hidden="true"><span class="al">&middot;</span></span>
+  <button type="button" id="search-toggle" style="--dy:23.5px" aria-label="Search" aria-expanded="false" aria-controls="search"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="sw" aria-hidden="true"><span class="al">S</span><span class="al">e</span><span class="al">a</span><span class="al">r</span><span class="al">c</span><span class="al">h</span></span></button>
   </nav>
 </header>
 
@@ -1830,10 +1850,10 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     toolbar.style.display = on ? 'none' : '';
     noMatch.style.display = 'none';
     videosWrap.hidden = true;
-    navVideos.className = '';
+    navVideos.classList.toggle('on', ('') === 'on');
     if (videosEntryActive) videosEntryActive = false;
-    navImages.className = on ? '' : 'on';
-    navMap.className = on ? 'on' : '';
+    navImages.classList.toggle('on', (on ? '' : 'on') === 'on');
+    navMap.classList.toggle('on', (on ? 'on' : '') === 'on');
     if (on) openMap().catch(function() {});
     // The Map view gets its own history entry, so Back returns to the
     // gallery instead of leaving the site.
@@ -2000,15 +2020,15 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       grid.style.display = 'none';
       toolbar.style.display = 'none';
       noMatch.style.display = 'none';
-      navImages.className = '';
-      navMap.className = '';
-      navVideos.className = 'on';
+      navImages.classList.toggle('on', ('') === 'on');
+      navMap.classList.toggle('on', ('') === 'on');
+      navVideos.classList.toggle('on', ('on') === 'on');
     } else {
       grid.style.display = '';
       toolbar.style.display = '';
-      navVideos.className = '';
-      navImages.className = 'on';
-      navMap.className = '';
+      navVideos.classList.toggle('on', ('') === 'on');
+      navImages.classList.toggle('on', ('on') === 'on');
+      navMap.classList.toggle('on', ('') === 'on');
       applyFilter();
     }
     if (!viaPop && on && !videosEntryActive) {
@@ -2353,5 +2373,31 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
 <script data-goatcounter="https://crushedblacks.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 
+<script>
+  // Laptop/desktop: bend the menu letters to the lens ring, centred on the lens.
+  (function () {
+    var nav = document.querySelector('header nav'), bar = document.getElementById('toolbar');
+    function bend() {
+      var disc = document.querySelector('#ghost-lens .gl-disc');
+      if (!nav || !disc || window.innerWidth <= 700) return;
+      var letters = Array.prototype.filter.call(nav.querySelectorAll('.al'), function (l) { return l.getClientRects().length; });
+      letters.forEach(function (l) { l.style.setProperty('--dy', '0px'); l.style.setProperty('--rot', '0deg'); });
+      var n = nav.getBoundingClientRect(), mid = n.left + n.width / 2;
+      // Radius = distance from the lens centre up to the menu row.
+      var R = parseFloat(getComputedStyle(disc).top) + disc.offsetWidth / 2 - (n.top + window.scrollY + n.height / 2);
+      var at = letters.map(function (l) { var r = l.getBoundingClientRect(); return r.left + r.width / 2 - mid; });
+      letters.forEach(function (l, i) {
+        var a = Math.asin(at[i] / R);
+        l.style.setProperty('--dy', (R * (1 - Math.cos(a))).toFixed(2) + 'px');
+        l.style.setProperty('--rot', (a * 180 / Math.PI).toFixed(2) + 'deg');
+      });
+    }
+    bend();
+    window.addEventListener('resize', bend);
+    window.addEventListener('load', bend);
+    if (document.fonts) document.fonts.ready.then(bend);
+    if (bar) new MutationObserver(bend).observe(bar, { attributes: true, attributeFilter: ['style'] });
+  })();
+</script>
 </body>
 </html>
