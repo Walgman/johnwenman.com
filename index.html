@@ -1723,8 +1723,11 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
   // to keep the chip row short (John's rule, 13 Dec 2026). Their captions
   // and map pins keep the real place; a place graduates back to its own
   // chip automatically once it reaches three photos.
+  // Germany, Italy, Wales and Austria are also kept in Miscellaneous,
+  // whatever their count (John's instruction, 31 Dec 2026).
   var smallPlaces = {};
   places.forEach(function(pl) { if (counts[pl] < 3) smallPlaces[pl] = 1; });
+  ['Germany', 'Italy', 'Wales', 'Austria'].forEach(function(pl) { if (counts[pl]) smallPlaces[pl] = 1; });
   var chipPlaces = places.filter(function(pl) { return !smallPlaces[pl]; });
   function isMisc(p) { return !!smallPlaces[placeOf(p)]; }
   function makeChip(name) {
