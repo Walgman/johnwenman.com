@@ -1221,6 +1221,19 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     }
     return p.video;
   }
+  // Grid clips download and play only when they are on or near the screen.
+  var clipsOnScreen = new Set();
+  function playClip(v) { var r = v.play(); if (r) r.catch(function() {}); }
+  var clipIo = 'IntersectionObserver' in window ? new IntersectionObserver(function(entries) {
+    entries.forEach(function(en) {
+      var v = en.target;
+      if (en.isIntersecting) { clipsOnScreen.add(v); playClip(v); }
+      else { clipsOnScreen.delete(v); v.pause(); }
+    });
+  }, { rootMargin: '200px 0px' }) : null;
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) clipsOnScreen.forEach(playClip);
+  });
   PHOTOS.forEach(function(p, i) {
     var fig = document.createElement('figure');
     if (p.h > p.w) fig.className = 'tall';
@@ -1231,10 +1244,11 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     var img = document.createElement('img');
     if (p.video) {
       var vid = document.createElement('video');
-      vid.src = videoSrc(p); vid.poster = p.src; vid.autoplay = true; vid.muted = true; vid.loop = true; vid.playsInline = true;
+      vid.src = videoSrc(p); vid.poster = p.src; vid.preload = 'none'; vid.muted = true; vid.loop = true; vid.playsInline = true;
       if (p.w) { vid.width = p.w; vid.height = p.h; }
       vid.setAttribute('aria-label', p.alt);
       btn.appendChild(vid);
+      if (clipIo) clipIo.observe(vid); else vid.autoplay = true;
     } else {
       img.src = p.src; img.alt = p.alt; img.loading = 'lazy'; img.decoding = 'async';
       if (p.w) { img.width = p.w; img.height = p.h; }
