@@ -79,7 +79,7 @@
   /* Lightbox */
   .lightbox {
     position: fixed; inset: 0; z-index: 2000;
-    background: rgba(0, 0, 0, 0.94);
+    background: #000;
     display: none; flex-direction: column;
     color: #fff;
   }
@@ -349,6 +349,11 @@
      likewise fills its stage instead of stopping at 1100px wide. */
   #lb-video { width: 100%; height: 100%; }
   #videobox .videoframe { width: 100%; height: 100%; }
+  /* Computers only: the photo or clip sits between the bar and the caption, so no
+     text lies over the picture. Phones keep the full-screen viewer. */
+  @media (min-width: 701px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+    #lightbox .stage { top: 64px; bottom: 108px; }
+  }
 </style>
 <style>
   /* Masthead (19 Dec 2026, John's word): the old name/tagline header
