@@ -1237,7 +1237,10 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     v.style.backgroundSize = 'cover';
   }
   function playClip(v) { var r = v.play(); if (r) r.catch(function() {}); }
-  var clipIo = 'IntersectionObserver' in window ? new IntersectionObserver(function(entries) {
+  // Computers (mouse or trackpad) load and autoplay every clip up front: starting
+  // and stopping them mid-scroll is the suspected cause of judder on a Mac.
+  var onComputer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var clipIo = !onComputer && 'IntersectionObserver' in window ? new IntersectionObserver(function(entries) {
     entries.forEach(function(en) {
       var v = en.target;
       if (en.isIntersecting) { showStill(v); clipsOnScreen.add(v); playClip(v); }
@@ -1261,7 +1264,7 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       if (p.w) { vid.width = p.w; vid.height = p.h; }
       vid.setAttribute('aria-label', p.alt);
       btn.appendChild(vid);
-      if (clipIo) clipIo.observe(vid); else { showStill(vid); vid.autoplay = true; }
+      if (clipIo) clipIo.observe(vid); else { vid.poster = vid.dataset.still; vid.preload = 'auto'; vid.autoplay = true; }
     } else {
       img.alt = p.alt; img.loading = 'lazy'; img.decoding = 'async';
       if (THUMBS[p.src]) {
