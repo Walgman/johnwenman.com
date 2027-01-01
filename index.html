@@ -2394,13 +2394,11 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
     var queued = false;
-    iris.style.transition = 'transform 0.11s cubic-bezier(0.3, 0.7, 0.4, 1)';
     function apply() {
       queued = false;
       var y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
       focus.style.transform = 'rotate(' + (y * 0.02).toFixed(3) + 'deg)';
-      // Aperture ring: click stops. It holds, then snaps half a stop every 300px.
-      iris.style.transform = 'rotate(' + (-Math.round(y / 300) * 22.5) + 'deg)';
+      iris.style.transform = 'rotate(' + (-y * 0.03).toFixed(3) + 'deg)';
       // Phones: the red ring fades out as the lens rises, gone by the lock.
       if (window.innerWidth <= 700 && glTravel > 0) redRing.style.opacity = Math.max(0, 1 - y / glTravel).toFixed(3);
       else redRing.style.opacity = '';
