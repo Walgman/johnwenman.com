@@ -120,6 +120,8 @@
   #lb-track .cell { flex: 0 0 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
   #lightbox .bar, #lightbox .cap, #lightbox .nav { transition: opacity 0.35s ease; }
   #lightbox.chrome-hidden .bar, #lightbox.chrome-hidden .cap, #lightbox.chrome-hidden .nav { opacity: 0; pointer-events: none; }
+  #lightbox .cap { transition-duration: 0.6s; }
+  #lightbox.cap-wait .cap { opacity: 0; transition: none; }
   html.jsfade .grid figure { opacity: 0; }
   html.jsfade .grid figure.in { opacity: 1; }
   @media (prefers-reduced-motion: reduce) {
@@ -349,10 +351,11 @@
      likewise fills its stage instead of stopping at 1100px wide. */
   #lb-video { width: 100%; height: 100%; }
   #videobox .videoframe { width: 100%; height: 100%; }
-  /* Computers only: the photo or clip sits between the bar and the caption, so no
-     text lies over the picture. Phones keep the full-screen viewer. */
-  @media (min-width: 701px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
-    #lightbox .stage { top: 64px; bottom: 108px; }
+  /* Computers only: a soft shade behind the bar and caption keeps them readable
+     over bright pictures. It fades away with the text. */
+  @media (hover: hover) and (pointer: fine) {
+    #lightbox .bar { background: linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0)); }
+    #lightbox .cap { padding-top: 48px; pointer-events: none; background: linear-gradient(to top, rgba(0,0,0,0.65), rgba(0,0,0,0)); }
   }
 </style>
 <style>
@@ -1444,6 +1447,20 @@ var FAV_ORDER = ["sea-sunset.jpg", "sunlit-valley.jpg", "stone-tower-bw.jpg", "c
       else setPhotoDirect(p, false);
       showingVideo = false;
     }
+    holdCaption(p);
+  }
+  // Keep the title hidden until its picture is actually on screen.
+  var capToken = 0;
+  function holdCaption(p) {
+    var token = ++capToken, started = Date.now();
+    lb.classList.add('cap-wait');
+    (function check() {
+      if (token !== capToken) return;
+      var ready = p.video ? lbVideo.readyState >= 2 : (!sliding && lbImg.complete && lbImg.naturalWidth > 0);
+      // Never hide it for good if a file fails to load.
+      if (ready || Date.now() - started > 8000) lb.classList.remove('cap-wait');
+      else setTimeout(check, 40);
+    })();
   }
   function openLb(i) {
     if (!lbPushed) { try { history.pushState({ jwLb: 1 }, '', '#' + slugOf(i)); } catch (e) {} lbPushed = true; }
